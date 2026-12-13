@@ -1,5 +1,5 @@
 """
-Food Price Intelligence System — Versi Streamlit (Desain Enterprise Setara Website React)
+Food Price Intelligence System — Versi Streamlit (100% Selaras dengan Website React)
 Provinsi Jawa Timur (Data Aktual PIHPS & Output Modeling Google Colab)
 """
 from pathlib import Path
@@ -23,9 +23,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ---------------------------------------------------------------------------
-# Styling CSS agar tampilan menyamai Website React (Emerald + Slate + Cards)
-# ---------------------------------------------------------------------------
 st.markdown(
     """
     <style>
@@ -76,7 +73,7 @@ st.markdown(
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
         border-radius: 14px;
-        padding: 18px;
+        padding: 16px;
         box-shadow: 0 2px 6px rgba(15,23,42,0.04);
         height: 100%;
     }
@@ -89,7 +86,7 @@ st.markdown(
         font-family: 'JetBrains Mono', monospace;
     }
     .fp-kpi-val {
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 800;
         color: #0F172A;
         margin-top: 6px;
@@ -114,6 +111,11 @@ st.markdown(
         background: #FFFBEB;
         color: #B45309;
         border: 1px solid #FDE68A;
+    }
+    .fp-badge-danger {
+        background: #FFF1F2;
+        color: #BE123C;
+        border: 1px solid #FECDD3;
     }
     .fp-insight {
         background: #ECFDF5;
@@ -147,14 +149,26 @@ KOMODITAS_LIST = [
     "Gula Pasir Kualitas Premium",
     "Telur Ayam Ras Segar",
 ]
+KATEGORI_KOMODITAS = {
+    "Bawang Merah": "Bumbu Dapur",
+    "Bawang Putih": "Bumbu Dapur",
+    "Beras Kualitas Medium I": "Bahan Pokok",
+    "Cabai Merah": "Bumbu Dapur",
+    "Cabai Rawit": "Bumbu Dapur",
+    "Daging Ayam Ras Segar": "Protein Hewani",
+    "Daging Sapi Kualitas I": "Protein Hewani",
+    "Minyak Goreng Kemasan Bermerk 1": "Kebutuhan Pokok",
+    "Gula Pasir Kualitas Premium": "Kebutuhan Pokok",
+    "Telur Ayam Ras Segar": "Protein Hewani",
+}
 SATUAN_MAP = {"Minyak Goreng Kemasan Bermerk 1": "liter"}
 HORIZON_OPTIONS = [3, 7, 14, 30, 90, 365]
 
 DEMO_USERS = {
-    "pemda": {"pass": "Pemda123!", "role": "admin", "label": "Pemerintah Daerah", "badge": "ADMIN / PENGELOLA"},
-    "analis": {"pass": "Analis123!", "role": "user", "label": "Analis & Peneliti", "badge": "AKSES ANALITIK"},
-    "pelaku_usaha": {"pass": "Usaha123!", "role": "user", "label": "Pelaku Usaha Pangan", "badge": "AKSES PASAR"},
-    "pengguna": {"pass": "User123!", "role": "user", "label": "Masyarakat Umum", "badge": "PUBLIK"},
+    "pemda": {"pass": "Pemda123!", "role": "admin", "email": "pemda@foodprice.local", "label": "Pemerintah Daerah", "active": True},
+    "analis": {"pass": "Analis123!", "role": "user", "email": "analis@foodprice.local", "label": "Analis & Peneliti", "active": True},
+    "pelaku_usaha": {"pass": "Usaha123!", "role": "user", "email": "usaha@foodprice.local", "label": "Pelaku Usaha Pangan", "active": True},
+    "pengguna": {"pass": "User123!", "role": "user", "email": "pengguna@foodprice.local", "label": "Masyarakat Umum", "active": True},
 }
 
 
@@ -213,21 +227,18 @@ df_prices, df_vol, df_yearly, df_hb, df_fc, df_eval, df_test = load_all_data()
 MAX_DATE = df_prices["tanggal"].max()
 MIN_DATE = df_prices["tanggal"].min()
 
-# ---------------------------------------------------------------------------
-# Session State Auth & Pengaturan
-# ---------------------------------------------------------------------------
 if "auth_user" not in st.session_state:
     st.session_state.auth_user = None
 if "ew_waspada" not in st.session_state:
     st.session_state.ew_waspada = 5.0
 if "ew_tinggi" not in st.session_state:
     st.session_state.ew_tinggi = 10.0
-if "registered_users" not in st.session_state:
-    st.session_state.registered_users = {}
+if "users_db" not in st.session_state:
+    st.session_state.users_db = {k: dict(v) for k, v in DEMO_USERS.items()}
 
 
 # ===========================================================================
-# HALAMAN LOGIN (2-PANEL PORTAL AKSES PENGGUNA SEPERTI WEBSITE REACT)
+# HALAMAN LOGIN (2-PANEL PORTAL AKSES PENGGUNA)
 # ===========================================================================
 if st.session_state.auth_user is None:
     col_left, col_right = st.columns([1.25, 1], gap="large")
@@ -292,10 +303,10 @@ if st.session_state.auth_user is None:
             submitted = st.form_submit_button("Masuk ke Dashboard →", type="primary", width="stretch")
 
         if submitted:
-            all_users = {**DEMO_USERS, **st.session_state.registered_users}
             u_key = u_in.strip().lower()
-            if u_key in all_users and all_users[u_key]["pass"] == p_in:
-                st.session_state.auth_user = {"username": u_key, **all_users[u_key]}
+            users_map = st.session_state.users_db
+            if u_key in users_map and users_map[u_key]["pass"] == p_in and users_map[u_key]["active"]:
+                st.session_state.auth_user = {"username": u_key, **users_map[u_key]}
                 st.rerun()
             else:
                 st.error("Username atau kata sandi tidak cocok. Klik salah satu Akun Demo di atas untuk akses cepat.")
@@ -303,23 +314,25 @@ if st.session_state.auth_user is None:
         c_g1, c_g2 = st.columns(2)
         with c_g1:
             if st.button("Masuk sebagai Tamu", width="stretch"):
-                st.session_state.auth_user = {"username": "pengguna", **DEMO_USERS["pengguna"]}
+                st.session_state.auth_user = {"username": "pengguna", **st.session_state.users_db["pengguna"]}
                 st.rerun()
         with c_g2:
             with st.popover("Daftar Akun Baru", width="stretch"):
                 reg_role = st.selectbox("Peran", ["Masyarakat Umum", "Pelaku Usaha Pangan"])
                 reg_u = st.text_input("Username Baru", key="reg_u")
+                reg_e = st.text_input("Email", key="reg_e")
                 reg_p = st.text_input("Kata Sandi (min. 6)", type="password", key="reg_p")
                 if st.button("Daftar & Masuk", type="primary"):
                     if len(reg_u.strip()) >= 3 and len(reg_p) >= 6:
                         uname = reg_u.strip().lower()
-                        st.session_state.registered_users[uname] = {
+                        st.session_state.users_db[uname] = {
                             "pass": reg_p,
                             "role": "user",
+                            "email": reg_e.strip() or f"{uname}@publik.local",
                             "label": reg_role,
-                            "badge": "PUBLIK",
+                            "active": True,
                         }
-                        st.session_state.auth_user = {"username": uname, **st.session_state.registered_users[uname]}
+                        st.session_state.auth_user = {"username": uname, **st.session_state.users_db[uname]}
                         st.rerun()
                     else:
                         st.warning("Username minimal 3 huruf & kata sandi minimal 6 huruf.")
@@ -342,7 +355,6 @@ with st.sidebar:
         st.caption("Provinsi Jawa Timur")
 
     st.divider()
-
     c_u1, c_u2 = st.columns([1, 3.2])
     with c_u1:
         if is_admin and LOGO_PEMDA.exists():
@@ -354,6 +366,7 @@ with st.sidebar:
         st.caption(curr_user["label"])
 
     st.divider()
+    st.caption("ANALITIK KOMODITAS")
     nav_items = [
         "Dashboard Eksekutif",
         "Business Intelligence",
@@ -363,7 +376,7 @@ with st.sidebar:
         "Sistem Early Warning",
     ]
     if is_admin:
-        nav_items.append("Parameter Sistem (Admin)")
+        nav_items.extend(["Manajemen Akun (Admin)", "Parameter Sistem (Admin)"])
 
     menu = st.radio("Navigasi", nav_items, label_visibility="collapsed")
 
@@ -373,7 +386,6 @@ with st.sidebar:
         st.rerun()
 
 
-# Top Bar (sama seperti Header.jsx)
 pemda_b64 = img_to_b64(LOGO_PEMDA)
 role_icon_html = (
     f'<img src="data:image/webp;base64,{pemda_b64}" style="width:16px;height:16px;object-fit:contain;" />'
@@ -397,6 +409,16 @@ st.markdown(
 )
 
 
+def classify_ew(pct_7: float) -> str:
+    if pct_7 >= st.session_state.ew_tinggi:
+        return "TEKANAN"
+    if pct_7 >= st.session_state.ew_waspada:
+        return "WASPADA"
+    if pct_7 <= -st.session_state.ew_waspada:
+        return "PENURUNAN"
+    return "NORMAL"
+
+
 def build_latest_summary():
     rows = []
     for k in KOMODITAS_LIST:
@@ -404,14 +426,19 @@ def build_latest_summary():
         last_p = float(sub["harga"].iloc[-1])
         prev_1 = float(sub["harga"].iloc[-2]) if len(sub) > 1 else last_p
         prev_7 = float(sub["harga"].iloc[-6]) if len(sub) > 6 else prev_1
+        prev_30 = float(sub["harga"].iloc[-22]) if len(sub) > 22 else prev_7
         pct_1 = ((last_p - prev_1) / prev_1) * 100 if prev_1 else 0.0
         pct_7 = ((last_p - prev_7) / prev_7) * 100 if prev_7 else 0.0
+        pct_30 = ((last_p - prev_30) / prev_30) * 100 if prev_30 else 0.0
         rows.append({
             "Komoditas": k,
+            "Kategori": KATEGORI_KOMODITAS.get(k, "Pangan"),
             "Satuan": get_satuan(k),
             "Harga Terakhir": last_p,
             "Perubahan 1H (%)": round(pct_1, 2),
             "Perubahan 7H (%)": round(pct_7, 2),
+            "Perubahan 30H (%)": round(pct_30, 2),
+            "Status": classify_ew(pct_7),
         })
     return pd.DataFrame(rows)
 
@@ -419,8 +446,8 @@ def build_latest_summary():
 df_summary = build_latest_summary()
 
 
-def render_kpi_card(col, label, val, sub, badge, warn=False):
-    cls = "fp-badge fp-badge-warn" if warn else "fp-badge"
+def render_kpi_card(col, label, val, sub, badge, variant="ok"):
+    cls = "fp-badge fp-badge-danger" if variant == "danger" else ("fp-badge fp-badge-warn" if variant == "warn" else "fp-badge")
     col.markdown(
         f"""
         <div class="fp-card">
@@ -444,27 +471,44 @@ if menu == "Dashboard Eksekutif":
     st.caption(f"Pemantauan 10 Komoditas Strategis · Data Aktual PIHPS s.d. {MAX_DATE.strftime('%d %B %Y')}")
 
     top_mover = df_summary.loc[df_summary["Perubahan 7H (%)"].abs().idxmax()]
-    n_waspada = int((df_summary["Perubahan 7H (%)"].abs() >= st.session_state.ew_waspada).sum())
+    n_tekanan = int(df_summary["Status"].isin(["WASPADA", "TEKANAN"]).sum())
 
     c1, c2, c3, c4 = st.columns(4)
     render_kpi_card(c1, "Komoditas Terpantau", "10 Item", "Cakupan Lengkap Jawa Timur", "AKTIF")
-    render_kpi_card(c2, "Anomali / Tekanan", f"{n_waspada} Item", f"Ambang >= {st.session_state.ew_waspada}%", "PERHATIAN" if n_waspada else "STABIL", warn=n_waspada > 0)
-    render_kpi_card(c3, "Pergerakan Terbesar", top_mover["Komoditas"], f"{top_mover['Perubahan 7H (%)']:+.2f}%", "VOLATIL", warn=True)
-    render_kpi_card(c4, "Integritas Basis Data", "Data Aktual", "14.730 Baris Resmi PIHPS", "0 DUMMY")
+    render_kpi_card(c2, "Anomali / Tekanan", f"{n_tekanan} Item", "Komoditas di atas ambang batas", "INTERVENSI" if n_tekanan else "STABIL", variant="warn" if n_tekanan else "ok")
+    render_kpi_card(c3, "Pergerakan Terbesar", top_mover["Komoditas"], f"{top_mover['Perubahan 7H (%)']:+.2f}%", "VOLATIL", variant="warn")
+    render_kpi_card(c4, "Integritas Basis Data", "Data Aktual", "Terintegrasi PIHPS Bank Indonesia", "0 DUMMY")
 
-    st.markdown("#### Ringkasan Harga Pasar Tradisional Jawa Timur")
-    sort_opt = st.radio("Urutkan:", ["Perpindahan Terbesar", "Nama Komoditas"], horizontal=True)
+    c_v1, c_v2 = st.columns([2, 1])
+    with c_v1:
+        sort_opt = st.radio("Urutkan:", ["Perpindahan Terbesar", "Nama Komoditas"], horizontal=True)
+    with c_v2:
+        view_opt = st.radio("Tampilan:", ["Tabel", "Kartu Grid"], horizontal=True)
+
     disp = df_summary.copy()
     if sort_opt == "Perpindahan Terbesar":
         disp = disp.reindex(disp["Perubahan 7H (%)"].abs().sort_values(ascending=False).index)
     else:
         disp = disp.sort_values("Komoditas")
 
-    disp_fmt = disp.copy()
-    disp_fmt["Harga Terakhir"] = disp_fmt["Harga Terakhir"].apply(fmt_rp)
-    disp_fmt["Perubahan 1H (%)"] = disp_fmt["Perubahan 1H (%)"].map(lambda x: f"{x:+.2f}%")
-    disp_fmt["Perubahan 7H (%)"] = disp_fmt["Perubahan 7H (%)"].map(lambda x: f"{x:+.2f}%")
-    st.dataframe(disp_fmt, width="stretch", hide_index=True)
+    if view_opt == "Tabel":
+        disp_fmt = disp[["Komoditas", "Kategori", "Satuan", "Harga Terakhir", "Perubahan 1H (%)", "Perubahan 7H (%)", "Status"]].copy()
+        disp_fmt["Harga Terakhir"] = disp_fmt["Harga Terakhir"].apply(fmt_rp)
+        disp_fmt["Perubahan 1H (%)"] = disp_fmt["Perubahan 1H (%)"].map(lambda x: f"{x:+.2f}%")
+        disp_fmt["Perubahan 7H (%)"] = disp_fmt["Perubahan 7H (%)"].map(lambda x: f"{x:+.2f}%")
+        st.dataframe(disp_fmt, width="stretch", hide_index=True)
+    else:
+        cols = st.columns(5)
+        for idx, (_, row) in enumerate(disp.iterrows()):
+            with cols[idx % 5]:
+                render_kpi_card(
+                    st,
+                    row["Kategori"],
+                    fmt_rp(row["Harga Terakhir"]),
+                    f"{row['Komoditas']} ({row['Perubahan 7H (%)']:+.2f}%)",
+                    row["Status"],
+                    variant="danger" if row["Status"] == "TEKANAN" else ("warn" if row["Status"] == "WASPADA" else "ok"),
+                )
 
     col_k, col_d = st.columns([2, 1])
     with col_k:
@@ -493,7 +537,15 @@ if menu == "Dashboard Eksekutif":
 # ===========================================================================
 elif menu == "Business Intelligence":
     st.markdown("### Business Intelligence Harga Pangan Jawa Timur")
-    st.caption("Periode: Jan 2021 – Sep 2026 | Satuan: Rp/kg (Minyak Goreng: Rp/liter)")
+    st.caption(f"Periode: Jan 2021 – Sep 2026 | Total Observasi: {len(df_prices):,} Baris".replace(",", "."))
+
+    top_up = df_summary.sort_values("Perubahan 30H (%)", ascending=False).iloc[0]
+    top_dn = df_summary.sort_values("Perubahan 30H (%)", ascending=True).iloc[0]
+    k1, k2, k3, k4 = st.columns(4)
+    render_kpi_card(k1, "Komoditas Terdaftar", "10 Item", "Pangan Pokok Jawa Timur", "AKTIF")
+    render_kpi_card(k2, "Cakupan Observasi", "14.7K", "Jan 2021 – Sep 2026", "TERVERIFIKASI")
+    render_kpi_card(k3, "Lonjakan Tertinggi", top_up["Komoditas"], f"{top_up['Perubahan 30H (%)']:+.2f}% (30 Hari)", "PERHATIAN", variant="warn")
+    render_kpi_card(k4, "Penurunan Terbesar", top_dn["Komoditas"], f"{top_dn['Perubahan 30H (%)']:+.2f}% (30 Hari)", "TURUN")
 
     high_p = df_vol.sort_values("Rata-rata (Rp)", ascending=False).iloc[0]
     low_p = df_vol.sort_values("Rata-rata (Rp)", ascending=True).iloc[0]
@@ -504,13 +556,17 @@ elif menu == "Business Intelligence":
           <strong>Ringkasan Temuan Utama (Jan 2021 – Sep 2026):</strong>
           Rata-rata nominal tertinggi adalah <strong>{high_p['nama_komoditas']}</strong> ({fmt_rp(high_p['Rata-rata (Rp)'])}/kg)
           dan terendah <strong>{low_p['nama_komoditas']}</strong> ({fmt_rp(low_p['Rata-rata (Rp)'])}/kg).
-          Dari sisi gejolak harga, <strong>{high_cv['nama_komoditas']}</strong> mencatat CV tertinggi sebesar <strong>{high_cv['CV (%)']}%</strong>.
+          Dari sisi gejolak persentase, <strong>{high_cv['nama_komoditas']}</strong> mencatat CV tertinggi sebesar <strong>{high_cv['CV (%)']}%</strong>.
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    tab_avg, tab_vol = st.tabs(["Tingkat Harga Rata-Rata", "Indeks Disparitas & Volatilitas"])
+    tab_avg, tab_trend, tab_vol = st.tabs([
+        "Tingkat Harga Rata-Rata",
+        "Tren Dinamika Multi-Komoditas",
+        "Indeks Disparitas & Volatilitas",
+    ])
 
     with tab_avg:
         col_f1, col_f2 = st.columns([2, 1])
@@ -549,18 +605,59 @@ elif menu == "Business Intelligence":
             "Gunakan opsi **Tanpa D. Sapi (9)** untuk melihat perbedaan 9 komoditas lainnya lebih jelas."
         )
 
-    with tab_vol:
-        fig_cv = px.bar(
-            df_vol.sort_values("CV (%)", ascending=True),
-            x="CV (%)",
-            y="nama_komoditas",
-            orientation="h",
-            color="CV (%)",
-            color_continuous_scale="YlOrRd",
-            title="Peringkat Volatilitas Harga (Coefficient of Variation %)",
+        # 10 Kartu Spread (Min & Maks) seperti di React BIDashboardPage
+        grid_cols = st.columns(5)
+        for idx, (_, row) in enumerate(bi_df.iterrows()):
+            with grid_cols[idx % 5]:
+                render_kpi_card(
+                    st,
+                    row["nama_komoditas"],
+                    fmt_rp(row["Rata-rata (Rp)"]),
+                    f"Min: {fmt_rp(row['Min (Rp)'])} · Max: {fmt_rp(row['Maks (Rp)'])}",
+                    f"CV {row['CV (%)']}%",
+                )
+
+    with tab_trend:
+        sub_60 = df_prices[
+            (df_prices["komoditas"].isin(KOMODITAS_LIST[:6]))
+            & (df_prices["tanggal"] >= MAX_DATE - timedelta(days=90))
+        ]
+        fig_multi = px.line(
+            sub_60,
+            x="tanggal",
+            y="harga",
+            color="komoditas",
+            title="Dinamika Harga Multi-Komoditas Jawa Timur (90 Hari Terakhir)",
         )
-        fig_cv.update_layout(plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
-        st.plotly_chart(fig_cv, width="stretch")
+        fig_multi.update_layout(hovermode="x unified", plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
+        st.plotly_chart(fig_multi, width="stretch")
+
+    with tab_vol:
+        col_r1, col_r2 = st.columns(2)
+        with col_r1:
+            fig_radar = go.Figure(
+                data=go.Scatterpolar(
+                    r=df_vol["CV (%)"].tolist(),
+                    theta=df_vol["nama_komoditas"].tolist(),
+                    fill="toself",
+                    line_color="#059669",
+                )
+            )
+            fig_radar.update_layout(title="Peta Radar Volatilitas Komoditas (CV %)", polar=dict(radialaxis=dict(visible=True)))
+            st.plotly_chart(fig_radar, width="stretch")
+        with col_r2:
+            fig_cv = px.bar(
+                df_vol.sort_values("CV (%)", ascending=True),
+                x="CV (%)",
+                y="nama_komoditas",
+                orientation="h",
+                color="CV (%)",
+                color_continuous_scale="YlOrRd",
+                title="Peringkat Volatilitas Harga (CV %)",
+            )
+            fig_cv.update_layout(plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
+            st.plotly_chart(fig_cv, width="stretch")
+
         st.dataframe(df_vol, width="stretch", hide_index=True)
         st.subheader("Dampak Periode Hari Besar Keagamaan Nasional (%)")
         st.dataframe(df_hb, width="stretch", hide_index=True)
@@ -578,16 +675,28 @@ elif menu == "Analisis Historis":
     with c_r:
         rentang_h = st.selectbox("Rentang Waktu", [7, 30, 90, 180, 365], index=1, format_func=lambda x: f"{x} Hari")
 
-    sub_h = df_prices[
-        (df_prices["komoditas"] == kom_h)
-        & (df_prices["tanggal"] >= MAX_DATE - timedelta(days=rentang_h))
-    ].copy()
+    use_custom = st.checkbox("Gunakan rentang tanggal kustom")
+    if use_custom:
+        cd1, cd2 = st.columns(2)
+        d_start = cd1.date_input("Tanggal Mulai", value=(MAX_DATE - timedelta(days=90)).date(), min_value=MIN_DATE.date(), max_value=MAX_DATE.date())
+        d_end = cd2.date_input("Tanggal Akhir", value=MAX_DATE.date(), min_value=MIN_DATE.date(), max_value=MAX_DATE.date())
+        sub_h = df_prices[
+            (df_prices["komoditas"] == kom_h)
+            & (df_prices["tanggal"].dt.date >= d_start)
+            & (df_prices["tanggal"].dt.date <= d_end)
+        ].copy()
+    else:
+        sub_h = df_prices[
+            (df_prices["komoditas"] == kom_h)
+            & (df_prices["tanggal"] >= MAX_DATE - timedelta(days=rentang_h))
+        ].copy()
+
     sub_h["perubahan_pct"] = sub_h["harga"].pct_change().fillna(0) * 100
 
     s1, s2, s3, s4, s5 = st.columns(5)
-    render_kpi_card(s1, "Rata-rata", fmt_rp(sub_h["harga"].mean()), f"Periode {rentang_h} Hari", "MEAN")
+    render_kpi_card(s1, "Rata-rata", fmt_rp(sub_h["harga"].mean()), "Rata-rata periode", "MEAN")
     render_kpi_card(s2, "Harga Terendah", fmt_rp(sub_h["harga"].min()), "Nilai Minimum", "MIN")
-    render_kpi_card(s3, "Harga Tertinggi", fmt_rp(sub_h["harga"].max()), "Nilai Maksimum", "MAX", warn=True)
+    render_kpi_card(s3, "Harga Tertinggi", fmt_rp(sub_h["harga"].max()), "Nilai Maksimum", "MAX", variant="warn")
     render_kpi_card(s4, "Standar Deviasi", fmt_rp(sub_h["harga"].std()), "Sebaran Harga", "STD")
     render_kpi_card(s5, "Total Observasi", f"{len(sub_h)} Hari", "Data Aktual PIHPS", "VALID")
 
@@ -595,11 +704,24 @@ elif menu == "Analisis Historis":
         sub_h,
         x="tanggal",
         y="harga",
-        title=f"Pergerakan Harga Historis — {kom_h} ({rentang_h} Hari)",
+        title=f"Grafik Pergerakan Harga Historis — {kom_h}",
         color_discrete_sequence=["#059669"],
     )
     fig_h.update_layout(plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
     st.plotly_chart(fig_h, width="stretch")
+
+    # Grafik Fluktuasi Harian (%) seperti di React HistoricalPage
+    sub_h["warna"] = sub_h["perubahan_pct"].apply(lambda v: "#ef4444" if v > 0 else "#16a34a")
+    fig_pct = go.Figure(
+        go.Bar(
+            x=sub_h["tanggal"],
+            y=sub_h["perubahan_pct"],
+            marker_color=sub_h["warna"],
+            name="Perubahan (%)",
+        )
+    )
+    fig_pct.update_layout(title="Perubahan Harga Harian (%)", yaxis_title="%", plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF", height=260)
+    st.plotly_chart(fig_pct, width="stretch")
 
     st.subheader("Tabel Log Pencatatan Harga (Semua Tanggal)")
     f1, f2, f3 = st.columns([1.5, 1.5, 1])
@@ -720,7 +842,7 @@ elif menu == "Prediksi Harga Pangan":
             render_kpi_card(m1, "Harga Acuan (Aktual)", fmt_rp(last_end["Harga acuan (Rp)"]), str(last_end["Tanggal acuan"]), "PIHPS")
             render_kpi_card(m2, f"Hybrid ({hor_p}H)", fmt_rp(last_end["Prediksi (Rp)"]), f"Perubahan: {last_end['Perubahan (%)']:+.2f}%", "UTAMA")
             render_kpi_card(m3, "Batas Bawah 80%", fmt_rp(last_end["Batas bawah 80% (Rp)"]), "Confidence Interval", "LOWER")
-            render_kpi_card(m4, "Batas Atas 80%", fmt_rp(last_end["Batas atas 80% (Rp)"]), "Confidence Interval", "UPPER", warn=True)
+            render_kpi_card(m4, "Batas Atas 80%", fmt_rp(last_end["Batas atas 80% (Rp)"]), "Confidence Interval", "UPPER", variant="warn")
 
             fig_p = go.Figure()
             fig_p.add_trace(go.Scatter(
@@ -786,23 +908,51 @@ elif menu == "Sistem Early Warning":
     st.caption(f"Ambang batas aktif: Waspada >= {st.session_state.ew_waspada}% | Tekanan Tinggi >= {st.session_state.ew_tinggi}%")
 
     ew_df = df_summary.copy()
+    e1, e2, e3, e4 = st.columns(4)
+    render_kpi_card(e1, "Normal", str((ew_df["Status"] == "NORMAL").sum()), "Pergerakan stabil", "AMAN")
+    render_kpi_card(e2, "Waspada", str((ew_df["Status"] == "WASPADA").sum()), f">= {st.session_state.ew_waspada}%", "PANTAU", variant="warn")
+    render_kpi_card(e3, "Tekanan Tinggi", str((ew_df["Status"] == "TEKANAN").sum()), f">= {st.session_state.ew_tinggi}%", "INTERVENSI", variant="danger")
+    render_kpi_card(e4, "Penurunan", str((ew_df["Status"] == "PENURUNAN").sum()), f"<= -{st.session_state.ew_waspada}%", "TURUN")
 
-    def classify(pct):
-        if pct >= st.session_state.ew_tinggi:
-            return "TEKANAN TINGGI"
-        if pct >= st.session_state.ew_waspada:
-            return "WASPADA"
-        if pct <= -st.session_state.ew_waspada:
-            return "PENURUNAN"
-        return "NORMAL"
-
-    ew_df["Status"] = ew_df["Perubahan 7H (%)"].apply(classify)
-    ew_df["Harga Terakhir"] = ew_df["Harga Terakhir"].apply(fmt_rp)
-    st.dataframe(ew_df, width="stretch", hide_index=True)
+    ew_disp = ew_df[["Komoditas", "Kategori", "Harga Terakhir", "Perubahan 1H (%)", "Perubahan 7H (%)", "Status"]].copy()
+    ew_disp["Harga Terakhir"] = ew_disp["Harga Terakhir"].apply(fmt_rp)
+    ew_disp["Perubahan 1H (%)"] = ew_disp["Perubahan 1H (%)"].map(lambda x: f"{x:+.2f}%")
+    ew_disp["Perubahan 7H (%)"] = ew_disp["Perubahan 7H (%)"].map(lambda x: f"{x:+.2f}%")
+    st.dataframe(ew_disp, width="stretch", hide_index=True)
 
 
 # ===========================================================================
-# 7. PARAMETER SISTEM (KHUSUS ADMIN PEMDA)
+# 7. MANAJEMEN AKUN (KHUSUS ADMIN PEMDA)
+# ===========================================================================
+elif menu == "Manajemen Akun (Admin)" and is_admin:
+    st.markdown("### Manajemen Akun Pengguna — Pemerintah Daerah")
+    u_rows = [
+        {"Username": k, "Email": v["email"], "Role": v["role"], "Tipe": v["label"], "Status": "Aktif" if v["active"] else "Nonaktif"}
+        for k, v in st.session_state.users_db.items()
+    ]
+    st.dataframe(pd.DataFrame(u_rows), width="stretch", hide_index=True)
+
+    with st.form("add_user_admin"):
+        st.subheader("Tambah Akun Baru")
+        nu = st.text_input("Username")
+        ne = st.text_input("Email")
+        npw = st.text_input("Password", type="password")
+        nt = st.selectbox("Tipe Pengguna", ["Analis & Peneliti", "Pelaku Usaha Pangan", "Masyarakat Umum", "Pemerintah Daerah"])
+        if st.form_submit_button("Simpan Akun", type="primary"):
+            if len(nu.strip()) >= 3 and len(npw) >= 6:
+                st.session_state.users_db[nu.strip().lower()] = {
+                    "pass": npw,
+                    "role": "admin" if nt == "Pemerintah Daerah" else "user",
+                    "email": ne.strip() or f"{nu.strip().lower()}@foodprice.local",
+                    "label": nt,
+                    "active": True,
+                }
+                st.success(f"Akun {nu} berhasil ditambahkan.")
+                st.rerun()
+
+
+# ===========================================================================
+# 8. PARAMETER SISTEM (KHUSUS ADMIN PEMDA)
 # ===========================================================================
 elif menu == "Parameter Sistem (Admin)" and is_admin:
     st.markdown("### Parameter Sistem — Pemerintah Daerah")

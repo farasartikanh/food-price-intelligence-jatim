@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_HOURS: int = 8
 
     # CORS
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,https://food-price-intelligence-jatim.netlify.app"
 
     # Admin Demo — Pemerintah Daerah
     ADMIN_USERNAME: str = "pemda"

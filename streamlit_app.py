@@ -233,6 +233,8 @@ if "ew_waspada" not in st.session_state:
     st.session_state.ew_waspada = 5.0
 if "ew_tinggi" not in st.session_state:
     st.session_state.ew_tinggi = 10.0
+if "nav_page" not in st.session_state:
+    st.session_state.nav_page = "Dashboard Eksekutif"
 if "users_db" not in st.session_state:
     st.session_state.users_db = {k: dict(v) for k, v in DEMO_USERS.items()}
 
@@ -378,7 +380,18 @@ with st.sidebar:
     if is_admin:
         nav_items.extend(["Manajemen Akun (Admin)", "Parameter Sistem (Admin)"])
 
-    menu = st.radio("Navigasi", nav_items, label_visibility="collapsed")
+    for item in nav_items:
+        is_active = st.session_state.nav_page == item
+        if st.button(
+            item,
+            key=f"nav_{item}",
+            type="primary" if is_active else "secondary",
+            width="stretch",
+        ):
+            st.session_state.nav_page = item
+            st.rerun()
+
+    menu = st.session_state.nav_page
 
     st.divider()
     if st.button("Keluar dari Sistem", width="stretch"):

@@ -1,0 +1,11 @@
+Komoditas,Epoch terbaik,Epoch berhenti,Val loss model,Val loss konstan,Rasio model/konstan
+Bawang Merah,45,70,0.2653,0.3581,0.741
+Bawang Putih,3,28,0.0915,0.0576,1.588
+Beras Kualitas Medium I,4,29,0.0809,0.0663,1.22
+Cabai Merah,31,56,0.3698,0.5621,0.658
+Cabai Rawit,20,45,0.4078,0.4352,0.937
+Daging Ayam Ras Segar,5,30,0.1757,0.1608,1.093
+Daging Sapi Kualitas 1,69,94,0.1254,0.223,0.562
+Gula Pasir Kualitas Premium,4,29,0.1506,0.1497,1.006
+Minyak Goreng Kemasan Bermerk 1,9,34,0.0385,0.0478,0.805
+Telur Ayam Ras Segar,23,48,0.1934,0.3201,0.604

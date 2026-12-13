@@ -1,0 +1,93 @@
+"""
+Konfigurasi database SQLAlchemy.
+Mendukung SQLite (default/offline), MySQL via Laragon/XAMPP, dan PostgreSQL.
+
+Cara mengganti database:
+  1. Salin backend/.env.example menjadi backend/.env
+  2. Edit nilai DATABASE_URL sesuai database yang diinginkan:
+     - SQLite  : sqlite:///./food_price.db
+     - MySQL   : mysql+pymysql://root:@localhost:3306/food_price_jatim
+     - Postgres: postgresql://user:pass@localhost/food_price_jatim
+"""
+from sqlalchemy import create_engine, event, text
+from sqlalchemy.orm import declarative_base, sessionmaker
+from .config import settings
+
+
+def _build_engine():
+    url = settings.DATABASE_URL
+
+    # ── SQLite ────────────────────────────────────────────────────────────────
+    if url.startswith("sqlite"):
+        engine = create_engine(
+            url,
+            connect_args={"check_same_thread": False},
+            echo=settings.DEBUG,
+        )
+
+        @event.listens_for(engine, "connect")
+        def enable_sqlite_fk(dbapi_connection, connection_record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
+        return engine
+
+    # ── MySQL / MariaDB (Laragon, XAMPP, WAMP) ────────────────────────────────
+    if "mysql" in url:
+        try:
+            engine = create_engine(
+                url,
+                pool_recycle=280,
+                pool_pre_ping=True,
+                echo=settings.DEBUG,
+            )
+            # Test koneksi awal
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            print("✅ Terhubung ke MySQL/MariaDB (Laragon).")
+            return engine
+        except Exception as e:
+            print(f"⚠️  Gagal terhubung ke MySQL: {e}")
+            print("   Beralih ke SQLite sebagai fallback...")
+            fallback_url = "sqlite:///./food_price.db"
+            fallback_engine = create_engine(
+                fallback_url,
+                connect_args={"check_same_thread": False},
+                echo=settings.DEBUG,
+            )
+            return fallback_engine
+
+    # ── PostgreSQL atau database lainnya ─────────────────────────────────────
+    return create_engine(url, pool_pre_ping=True, echo=settings.DEBUG)
+
+
+engine = _build_engine()
+
+# ----------------------------------------------------------------
+# Session Factory
+# ----------------------------------------------------------------
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# ----------------------------------------------------------------
+# Base Model
+# ----------------------------------------------------------------
+Base = declarative_base()
+
+
+def get_db():
+    """
+    Dependency FastAPI untuk mendapatkan sesi database.
+    Sesi otomatis ditutup setelah request selesai.
+    """
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def create_all_tables():
+    """Buat semua tabel di database. Dipanggil saat startup."""
+    from .models import user, price, prediction, model_metric, early_warning_setting, import_history  # noqa
+    Base.metadata.create_all(bind=engine)

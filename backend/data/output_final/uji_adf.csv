@@ -1,0 +1,11 @@
+Komoditas,p-value harga,Stasioner (harga),p-value log-return,Stasioner (return)
+Bawang Merah,0.0001,True,0.0,True
+Bawang Putih,0.3452,False,0.0,True
+Beras Kualitas Medium I,0.8175,False,0.0,True
+Cabai Merah,0.0015,True,0.0,True
+Cabai Rawit,0.0,True,0.0,True
+Daging Ayam Ras Segar,0.0005,True,0.0,True
+Daging Sapi Kualitas 1,0.9968,False,0.0,True
+Gula Pasir Kualitas Premium,0.8568,False,0.0,True
+Minyak Goreng Kemasan Bermerk 1,0.1776,False,0.0,True
+Telur Ayam Ras Segar,0.0341,True,0.0,True

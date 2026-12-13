@@ -1,21 +1,18 @@
 """
-Food Price Intelligence System — Versi Streamlit
+Food Price Intelligence System — Versi Streamlit (Desain Enterprise Setara Website React)
 Provinsi Jawa Timur (Data Aktual PIHPS & Output Modeling Google Colab)
 """
 from pathlib import Path
 from datetime import timedelta
+import base64
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-# ---------------------------------------------------------------------------
-# Konfigurasi Halaman
-# ---------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "backend" / "data" / "output_final"
 PUBLIC_DIR = BASE_DIR / "frontend" / "public"
-
 LOGO_WEB = PUBLIC_DIR / "logo.jpg"
 LOGO_PEMDA = PUBLIC_DIR / "pemda-jatim.webp"
 
@@ -24,6 +21,118 @@ st.set_page_config(
     page_icon=str(LOGO_WEB) if LOGO_WEB.exists() else ":material/monitoring:",
     layout="wide",
     initial_sidebar_state="expanded",
+)
+
+# ---------------------------------------------------------------------------
+# Styling CSS agar tampilan menyamai Website React (Emerald + Slate + Cards)
+# ---------------------------------------------------------------------------
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .block-container {
+        padding-top: 2.2rem !important;
+        padding-bottom: 2rem !important;
+        max-width: 1320px;
+    }
+    .stApp {
+        background-color: #F8FAFC;
+    }
+    .fp-topbar {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .fp-live-pill {
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-family: 'JetBrains Mono', monospace;
+        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .fp-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10B981;
+        display: inline-block;
+    }
+    .fp-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+        height: 100%;
+    }
+    .fp-kpi-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #64748B;
+        font-family: 'JetBrains Mono', monospace;
+    }
+    .fp-kpi-val {
+        font-size: 24px;
+        font-weight: 800;
+        color: #0F172A;
+        margin-top: 6px;
+        font-variant-numeric: tabular-nums;
+    }
+    .fp-kpi-sub {
+        font-size: 12px;
+        color: #475569;
+        margin-top: 4px;
+    }
+    .fp-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        background: #ECFDF5;
+        color: #047857;
+        border: 1px solid #A7F3D0;
+    }
+    .fp-badge-warn {
+        background: #FFFBEB;
+        color: #B45309;
+        border: 1px solid #FDE68A;
+    }
+    .fp-insight {
+        background: #ECFDF5;
+        border: 1px solid #A7F3D0;
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13px;
+        color: #064E3B;
+        margin-bottom: 16px;
+    }
+    .fp-login-hero {
+        background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 60%, #F8FAFC 100%);
+        border: 1px solid #E2E8F0;
+        border-radius: 18px;
+        padding: 32px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 KOMODITAS_LIST = [
@@ -38,9 +147,21 @@ KOMODITAS_LIST = [
     "Gula Pasir Kualitas Premium",
     "Telur Ayam Ras Segar",
 ]
-
 SATUAN_MAP = {"Minyak Goreng Kemasan Bermerk 1": "liter"}
 HORIZON_OPTIONS = [3, 7, 14, 30, 90, 365]
+
+DEMO_USERS = {
+    "pemda": {"pass": "Pemda123!", "role": "admin", "label": "Pemerintah Daerah", "badge": "ADMIN / PENGELOLA"},
+    "analis": {"pass": "Analis123!", "role": "user", "label": "Analis & Peneliti", "badge": "AKSES ANALITIK"},
+    "pelaku_usaha": {"pass": "Usaha123!", "role": "user", "label": "Pelaku Usaha Pangan", "badge": "AKSES PASAR"},
+    "pengguna": {"pass": "User123!", "role": "user", "label": "Masyarakat Umum", "badge": "PUBLIK"},
+}
+
+
+def img_to_b64(path: Path) -> str:
+    if not path.exists():
+        return ""
+    return base64.b64encode(path.read_bytes()).decode("utf-8")
 
 
 def get_satuan(kom: str) -> str:
@@ -58,9 +179,6 @@ def norm_kom(name: str) -> str:
     return "Daging Sapi Kualitas I" if s == "Daging Sapi Kualitas 1" else s
 
 
-# ---------------------------------------------------------------------------
-# Loader Data Asli (Cached)
-# ---------------------------------------------------------------------------
 @st.cache_data
 def load_all_data():
     df_prices = pd.read_csv(DATA_DIR / "cleaned_datapangan_jatim.csv")
@@ -95,62 +213,190 @@ df_prices, df_vol, df_yearly, df_hb, df_fc, df_eval, df_test = load_all_data()
 MAX_DATE = df_prices["tanggal"].max()
 MIN_DATE = df_prices["tanggal"].min()
 
+# ---------------------------------------------------------------------------
+# Session State Auth & Pengaturan
+# ---------------------------------------------------------------------------
+if "auth_user" not in st.session_state:
+    st.session_state.auth_user = None
+if "ew_waspada" not in st.session_state:
+    st.session_state.ew_waspada = 5.0
+if "ew_tinggi" not in st.session_state:
+    st.session_state.ew_tinggi = 10.0
+if "registered_users" not in st.session_state:
+    st.session_state.registered_users = {}
+
+
+# ===========================================================================
+# HALAMAN LOGIN (2-PANEL PORTAL AKSES PENGGUNA SEPERTI WEBSITE REACT)
+# ===========================================================================
+if st.session_state.auth_user is None:
+    col_left, col_right = st.columns([1.25, 1], gap="large")
+
+    with col_left:
+        logo_b64 = img_to_b64(LOGO_WEB)
+        logo_html = (
+            f'<img src="data:image/jpeg;base64,{logo_b64}" style="width:52px;height:52px;border-radius:12px;object-fit:contain;background:#fff;padding:3px;border:1px solid #E2E8F0;" />'
+            if logo_b64 else ""
+        )
+        st.markdown(
+            f"""
+            <div class="fp-login-hero">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px;">
+                {logo_html}
+                <div>
+                  <div style="font-weight:800;font-size:17px;color:#0F172A;">Food Price Intelligence</div>
+                  <div style="font-size:12px;color:#047857;font-weight:700;">Provinsi Jawa Timur</div>
+                </div>
+              </div>
+              <div class="fp-badge" style="margin-bottom:16px;">● PEMANTAUAN & PREDIKSI HARGA PANGAN JAWA TIMUR</div>
+              <h1 style="font-size:34px;font-weight:900;line-height:1.15;color:#0F172A;margin-bottom:16px;">
+                Sistem Informasi &amp; Prediksi Harga Pangan Jawa Timur.
+              </h1>
+              <p style="font-size:14px;color:#334155;line-height:1.65;margin-bottom:24px;">
+                Platform resmi berbasis data PIHPS Bank Indonesia untuk memantau harga pangan harian, mendeteksi lonjakan harga lebih awal, dan memproyeksikan tren harga ke depan bagi masyarakat, pelaku usaha, dan pemerintah daerah.
+              </p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;font-weight:600;color:#1E293B;border-top:1px solid #E2E8F0;padding-top:16px;">
+                <div>✅ 10 Komoditas Pokok Jawa Timur</div>
+                <div>✅ Prediksi Harga 3 s.d. 365 Hari</div>
+                <div>✅ Akses Sesuai Peran Pengguna</div>
+                <div>✅ Data Aktual Resmi PIHPS</div>
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with col_right:
+        st.subheader("Portal Akses Pengguna")
+        st.caption("Klik salah satu **Akun Demo** di bawah untuk mengisi otomatis, atau masuk sebagai Tamu.")
+
+        if "login_u" not in st.session_state:
+            st.session_state.login_u = "pemda"
+            st.session_state.login_p = "Pemda123!"
+
+        r1, r2 = st.columns(2)
+        with r1:
+            if st.button("🏛️ Pemerintah Daerah", width="stretch"):
+                st.session_state.login_u, st.session_state.login_p = "pemda", "Pemda123!"
+            if st.button("🏪 Pelaku Usaha Pangan", width="stretch"):
+                st.session_state.login_u, st.session_state.login_p = "pelaku_usaha", "Usaha123!"
+        with r2:
+            if st.button("🔬 Analis & Peneliti", width="stretch"):
+                st.session_state.login_u, st.session_state.login_p = "analis", "Analis123!"
+            if st.button("👥 Masyarakat Umum", width="stretch"):
+                st.session_state.login_u, st.session_state.login_p = "pengguna", "User123!"
+
+        with st.form("login_form"):
+            u_in = st.text_input("Username Akun", value=st.session_state.login_u)
+            p_in = st.text_input("Kata Sandi", value=st.session_state.login_p, type="password")
+            submitted = st.form_submit_button("Masuk ke Dashboard →", type="primary", width="stretch")
+
+        if submitted:
+            all_users = {**DEMO_USERS, **st.session_state.registered_users}
+            u_key = u_in.strip().lower()
+            if u_key in all_users and all_users[u_key]["pass"] == p_in:
+                st.session_state.auth_user = {"username": u_key, **all_users[u_key]}
+                st.rerun()
+            else:
+                st.error("Username atau kata sandi tidak cocok. Klik salah satu Akun Demo di atas untuk akses cepat.")
+
+        c_g1, c_g2 = st.columns(2)
+        with c_g1:
+            if st.button("Masuk sebagai Tamu", width="stretch"):
+                st.session_state.auth_user = {"username": "pengguna", **DEMO_USERS["pengguna"]}
+                st.rerun()
+        with c_g2:
+            with st.popover("Daftar Akun Baru", width="stretch"):
+                reg_role = st.selectbox("Peran", ["Masyarakat Umum", "Pelaku Usaha Pangan"])
+                reg_u = st.text_input("Username Baru", key="reg_u")
+                reg_p = st.text_input("Kata Sandi (min. 6)", type="password", key="reg_p")
+                if st.button("Daftar & Masuk", type="primary"):
+                    if len(reg_u.strip()) >= 3 and len(reg_p) >= 6:
+                        uname = reg_u.strip().lower()
+                        st.session_state.registered_users[uname] = {
+                            "pass": reg_p,
+                            "role": "user",
+                            "label": reg_role,
+                            "badge": "PUBLIK",
+                        }
+                        st.session_state.auth_user = {"username": uname, **st.session_state.registered_users[uname]}
+                        st.rerun()
+                    else:
+                        st.warning("Username minimal 3 huruf & kata sandi minimal 6 huruf.")
+    st.stop()
+
 
 # ---------------------------------------------------------------------------
-# Sidebar — Logo, Profil Pengguna, Navigasi
+# SIDEBAR & TOP HEADER BAR (SETELAH LOGIN)
 # ---------------------------------------------------------------------------
+curr_user = st.session_state.auth_user
+is_admin = curr_user["role"] == "admin"
+
 with st.sidebar:
-    col_l, col_t = st.columns([1, 3])
-    with col_l:
+    c_l, c_t = st.columns([1, 3])
+    with c_l:
         if LOGO_WEB.exists():
-            st.image(str(LOGO_WEB), width=52)
-    with col_t:
+            st.image(str(LOGO_WEB), width=48)
+    with c_t:
         st.markdown("**Food Price Intelligence**")
-        st.caption("Provinsi Jawa Timur · PIHPS")
+        st.caption("Provinsi Jawa Timur")
 
     st.divider()
 
-    peran = st.selectbox(
-        "Profil Akses",
-        [
-            "Pemerintah Daerah (Admin)",
-            "Analis & Peneliti",
-            "Pelaku Usaha Pangan",
-            "Masyarakat Umum (Tamu)",
-        ],
-    )
-    if "Pemerintah Daerah" in peran and LOGO_PEMDA.exists():
-        c_p1, c_p2 = st.columns([1, 4])
-        with c_p1:
-            st.image(str(LOGO_PEMDA), width=32)
-        with c_p2:
-            st.caption("Pemprov Jawa Timur · Akses Penuh")
+    c_u1, c_u2 = st.columns([1, 3.2])
+    with c_u1:
+        if is_admin and LOGO_PEMDA.exists():
+            st.image(str(LOGO_PEMDA), width=36)
+        else:
+            st.markdown("### 👤")
+    with c_u2:
+        st.markdown(f"**{curr_user['username']}**")
+        st.caption(curr_user["label"])
 
     st.divider()
+    nav_items = [
+        "Dashboard Eksekutif",
+        "Business Intelligence",
+        "Analisis Historis",
+        "Disparitas & Komparasi",
+        "Prediksi Harga Pangan",
+        "Sistem Early Warning",
+    ]
+    if is_admin:
+        nav_items.append("Parameter Sistem (Admin)")
 
-    menu = st.radio(
-        "Navigasi Utama",
-        [
-            "Dashboard Eksekutif",
-            "Business Intelligence",
-            "Analisis Historis",
-            "Disparitas & Komparasi",
-            "Prediksi & Evaluasi Model",
-            "Sistem Early Warning",
-        ],
-        label_visibility="collapsed",
-    )
+    menu = st.radio("Navigasi", nav_items, label_visibility="collapsed")
 
     st.divider()
-    st.caption(
-        f"Data Aktual: {MIN_DATE.strftime('%d %b %Y')} – {MAX_DATE.strftime('%d %b %Y')}\n"
-        f"Total Observasi: {len(df_prices):,} baris (0 dummy)".replace(",", ".")
-    )
+    if st.button("Keluar dari Sistem", width="stretch"):
+        st.session_state.auth_user = None
+        st.rerun()
 
 
-# ---------------------------------------------------------------------------
-# Helper Ringkasan Terbaru
-# ---------------------------------------------------------------------------
+# Top Bar (sama seperti Header.jsx)
+pemda_b64 = img_to_b64(LOGO_PEMDA)
+role_icon_html = (
+    f'<img src="data:image/webp;base64,{pemda_b64}" style="width:16px;height:16px;object-fit:contain;" />'
+    if is_admin and pemda_b64 else "👤"
+)
+st.markdown(
+    f"""
+    <div class="fp-topbar">
+      <div class="fp-live-pill">
+        <span class="fp-dot"></span>
+        <strong>DATA TERKINI:</strong> Intelijen Harga Pangan Jawa Timur (PIHPS)
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#1E293B;">
+        {role_icon_html}
+        <span>{curr_user['label']}</span>
+        <span class="fp-badge">{curr_user['username']}</span>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 def build_latest_summary():
     rows = []
     for k in KOMODITAS_LIST:
@@ -173,28 +419,41 @@ def build_latest_summary():
 df_summary = build_latest_summary()
 
 
+def render_kpi_card(col, label, val, sub, badge, warn=False):
+    cls = "fp-badge fp-badge-warn" if warn else "fp-badge"
+    col.markdown(
+        f"""
+        <div class="fp-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="fp-kpi-label">{label}</span>
+            <span class="{cls}">{badge}</span>
+          </div>
+          <div class="fp-kpi-val">{val}</div>
+          <div class="fp-kpi-sub">{sub}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 # ===========================================================================
 # 1. DASHBOARD EKSEKUTIF
 # ===========================================================================
 if menu == "Dashboard Eksekutif":
-    st.title("Dashboard Eksekutif — Provinsi Jawa Timur")
+    st.markdown("### Dashboard Eksekutif — Provinsi Jawa Timur")
     st.caption(f"Pemantauan 10 Komoditas Strategis · Data Aktual PIHPS s.d. {MAX_DATE.strftime('%d %B %Y')}")
 
     top_mover = df_summary.loc[df_summary["Perubahan 7H (%)"].abs().idxmax()]
-    n_waspada = int((df_summary["Perubahan 7H (%)"].abs() >= 5.0).sum())
+    n_waspada = int((df_summary["Perubahan 7H (%)"].abs() >= st.session_state.ew_waspada).sum())
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Komoditas Terpantau", "10 Item", "Jawa Timur")
-    c2.metric("Anomali / Waspada (>=5%)", f"{n_waspada} Item", "Evaluasi 7 Hari")
-    c3.metric("Pergerakan Terbesar", top_mover["Komoditas"], f"{top_mover['Perubahan 7H (%)']:+.2f}%")
-    c4.metric("Integritas Basis Data", "Data Aktual", "14.730 Baris PIHPS")
+    render_kpi_card(c1, "Komoditas Terpantau", "10 Item", "Cakupan Lengkap Jawa Timur", "AKTIF")
+    render_kpi_card(c2, "Anomali / Tekanan", f"{n_waspada} Item", f"Ambang >= {st.session_state.ew_waspada}%", "PERHATIAN" if n_waspada else "STABIL", warn=n_waspada > 0)
+    render_kpi_card(c3, "Pergerakan Terbesar", top_mover["Komoditas"], f"{top_mover['Perubahan 7H (%)']:+.2f}%", "VOLATIL", warn=True)
+    render_kpi_card(c4, "Integritas Basis Data", "Data Aktual", "14.730 Baris Resmi PIHPS", "0 DUMMY")
 
-    st.subheader("Ringkasan Harga Pasar Tradisional Jawa Timur")
-    sort_opt = st.radio(
-        "Urutkan berdasarkan:",
-        ["Perpindahan Terbesar", "Nama Komoditas"],
-        horizontal=True,
-    )
+    st.markdown("#### Ringkasan Harga Pasar Tradisional Jawa Timur")
+    sort_opt = st.radio("Urutkan:", ["Perpindahan Terbesar", "Nama Komoditas"], horizontal=True)
     disp = df_summary.copy()
     if sort_opt == "Perpindahan Terbesar":
         disp = disp.reindex(disp["Perubahan 7H (%)"].abs().sort_values(ascending=False).index)
@@ -207,12 +466,11 @@ if menu == "Dashboard Eksekutif":
     disp_fmt["Perubahan 7H (%)"] = disp_fmt["Perubahan 7H (%)"].map(lambda x: f"{x:+.2f}%")
     st.dataframe(disp_fmt, width="stretch", hide_index=True)
 
-    st.subheader("Kurva Dinamika Historis (Jawa Timur)")
     col_k, col_d = st.columns([2, 1])
     with col_k:
         kom_dash = st.selectbox("Pilih Komoditas", KOMODITAS_LIST, key="dash_kom")
     with col_d:
-        hari_dash = st.radio("Rentang Waktu", [7, 30], horizontal=True, format_func=lambda x: f"{x} Hari")
+        hari_dash = st.radio("Kurva Dinamika Historis", [7, 30], horizontal=True, format_func=lambda x: f"{x} Hari")
 
     sub_dash = df_prices[
         (df_prices["komoditas"] == kom_dash)
@@ -222,11 +480,11 @@ if menu == "Dashboard Eksekutif":
         sub_dash,
         x="tanggal",
         y="harga",
-        title=f"Kurva Dinamika Historis {hari_dash} Hari — {kom_dash}",
+        title=f"Kurva Dinamika Historis {hari_dash} Hari (Jawa Timur) — {kom_dash}",
         labels={"tanggal": "Tanggal", "harga": f"Harga (Rp/{get_satuan(kom_dash)})"},
         color_discrete_sequence=["#059669"],
     )
-    fig.update_layout(hovermode="x unified", margin=dict(l=10, r=10, t=40, b=10))
+    fig.update_layout(hovermode="x unified", plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
     st.plotly_chart(fig, width="stretch")
 
 
@@ -234,19 +492,30 @@ if menu == "Dashboard Eksekutif":
 # 2. BUSINESS INTELLIGENCE
 # ===========================================================================
 elif menu == "Business Intelligence":
-    st.title("Business Intelligence Harga Pangan Jawa Timur")
+    st.markdown("### Business Intelligence Harga Pangan Jawa Timur")
     st.caption("Periode: Jan 2021 – Sep 2026 | Satuan: Rp/kg (Minyak Goreng: Rp/liter)")
+
+    high_p = df_vol.sort_values("Rata-rata (Rp)", ascending=False).iloc[0]
+    low_p = df_vol.sort_values("Rata-rata (Rp)", ascending=True).iloc[0]
+    high_cv = df_vol.sort_values("CV (%)", ascending=False).iloc[0]
+    st.markdown(
+        f"""
+        <div class="fp-insight">
+          <strong>Ringkasan Temuan Utama (Jan 2021 – Sep 2026):</strong>
+          Rata-rata nominal tertinggi adalah <strong>{high_p['nama_komoditas']}</strong> ({fmt_rp(high_p['Rata-rata (Rp)'])}/kg)
+          dan terendah <strong>{low_p['nama_komoditas']}</strong> ({fmt_rp(low_p['Rata-rata (Rp)'])}/kg).
+          Dari sisi gejolak harga, <strong>{high_cv['nama_komoditas']}</strong> mencatat CV tertinggi sebesar <strong>{high_cv['CV (%)']}%</strong>.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     tab_avg, tab_vol = st.tabs(["Tingkat Harga Rata-Rata", "Indeks Disparitas & Volatilitas"])
 
     with tab_avg:
         col_f1, col_f2 = st.columns([2, 1])
         with col_f1:
-            mode_sapi = st.radio(
-                "Filter Cakupan Komoditas",
-                ["Semua (10)", "Tanpa D. Sapi (9)"],
-                horizontal=True,
-            )
+            mode_sapi = st.radio("Cakupan Komoditas", ["Semua (10)", "Tanpa D. Sapi (9)"], horizontal=True)
         bi_df = df_vol.copy()
         if mode_sapi == "Tanpa D. Sapi (9)":
             bi_df = bi_df[~bi_df["nama_komoditas"].str.contains("Daging Sapi")]
@@ -270,13 +539,8 @@ elif menu == "Business Intelligence":
             hover_data=["Min (Rp)", "Maks (Rp)", "CV (%)", "Lonjakan >|10%| (kali)"],
             title=f"Rata-Rata Harga Pangan Periode Penuh (Garis Acuan: {fmt_rp(grand_avg)})",
         )
-        fig_bar.add_hline(
-            y=grand_avg,
-            line_dash="dash",
-            line_color="#D97706",
-            annotation_text=f"Garis Acuan ({fmt_rp(grand_avg)})",
-        )
-        fig_bar.update_layout(xaxis_title="", yaxis_title="Harga Rata-rata (Rp)")
+        fig_bar.add_hline(y=grand_avg, line_dash="dash", line_color="#D97706", annotation_text=f"Garis Acuan ({fmt_rp(grand_avg)})")
+        fig_bar.update_layout(xaxis_title="", yaxis_title="Harga Rata-rata (Rp)", plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
         st.plotly_chart(fig_bar, width="stretch")
 
         st.info(
@@ -286,7 +550,6 @@ elif menu == "Business Intelligence":
         )
 
     with tab_vol:
-        st.subheader("Statistik Deskriptif & Volatilitas (Output Modeling)")
         fig_cv = px.bar(
             df_vol.sort_values("CV (%)", ascending=True),
             x="CV (%)",
@@ -296,9 +559,9 @@ elif menu == "Business Intelligence":
             color_continuous_scale="YlOrRd",
             title="Peringkat Volatilitas Harga (Coefficient of Variation %)",
         )
+        fig_cv.update_layout(plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
         st.plotly_chart(fig_cv, width="stretch")
         st.dataframe(df_vol, width="stretch", hide_index=True)
-
         st.subheader("Dampak Periode Hari Besar Keagamaan Nasional (%)")
         st.dataframe(df_hb, width="stretch", hide_index=True)
 
@@ -307,7 +570,7 @@ elif menu == "Business Intelligence":
 # 3. ANALISIS HISTORIS
 # ===========================================================================
 elif menu == "Analisis Historis":
-    st.title("Analisis Historis Harga — Jawa Timur")
+    st.markdown("### Analisis Historis Harga — Provinsi Jawa Timur")
 
     c_k, c_r = st.columns([2, 2])
     with c_k:
@@ -321,13 +584,12 @@ elif menu == "Analisis Historis":
     ].copy()
     sub_h["perubahan_pct"] = sub_h["harga"].pct_change().fillna(0) * 100
 
-    # 5 Kartu Statistik (tanpa Median)
     s1, s2, s3, s4, s5 = st.columns(5)
-    s1.metric("Rata-rata", fmt_rp(sub_h["harga"].mean()))
-    s2.metric("Harga Terendah", fmt_rp(sub_h["harga"].min()))
-    s3.metric("Harga Tertinggi", fmt_rp(sub_h["harga"].max()))
-    s4.metric("Standar Deviasi", fmt_rp(sub_h["harga"].std()))
-    s5.metric("Total Observasi", f"{len(sub_h)} Hari")
+    render_kpi_card(s1, "Rata-rata", fmt_rp(sub_h["harga"].mean()), f"Periode {rentang_h} Hari", "MEAN")
+    render_kpi_card(s2, "Harga Terendah", fmt_rp(sub_h["harga"].min()), "Nilai Minimum", "MIN")
+    render_kpi_card(s3, "Harga Tertinggi", fmt_rp(sub_h["harga"].max()), "Nilai Maksimum", "MAX", warn=True)
+    render_kpi_card(s4, "Standar Deviasi", fmt_rp(sub_h["harga"].std()), "Sebaran Harga", "STD")
+    render_kpi_card(s5, "Total Observasi", f"{len(sub_h)} Hari", "Data Aktual PIHPS", "VALID")
 
     fig_h = px.area(
         sub_h,
@@ -336,6 +598,7 @@ elif menu == "Analisis Historis":
         title=f"Pergerakan Harga Historis — {kom_h} ({rentang_h} Hari)",
         color_discrete_sequence=["#059669"],
     )
+    fig_h.update_layout(plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
     st.plotly_chart(fig_h, width="stretch")
 
     st.subheader("Tabel Log Pencatatan Harga (Semua Tanggal)")
@@ -376,7 +639,7 @@ elif menu == "Analisis Historis":
 # 4. DISPARITAS & KOMPARASI
 # ===========================================================================
 elif menu == "Disparitas & Komparasi":
-    st.title("Disparitas & Komparasi — Provinsi Jawa Timur")
+    st.markdown("### Disparitas & Komparasi — Provinsi Jawa Timur")
 
     horizon_cmp = st.radio(
         "Horizon / Rentang Hari",
@@ -406,7 +669,7 @@ elif menu == "Disparitas & Komparasi":
                 color="komoditas",
                 title=f"Perbandingan Harga Antarkomoditas ({horizon_cmp} Hari Terakhir)",
             )
-            fig_c.update_layout(hovermode="x unified")
+            fig_c.update_layout(hovermode="x unified", plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
             st.plotly_chart(fig_c, width="stretch")
 
     with tab_y:
@@ -424,15 +687,16 @@ elif menu == "Disparitas & Komparasi":
             barmode="group",
             title=f"Harga Rata-rata Tahunan Jawa Timur — {kom_y} (2021–2026)",
         )
+        fig_y.update_layout(plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
         st.plotly_chart(fig_y, width="stretch")
         st.dataframe(agg_y, width="stretch", hide_index=True)
 
 
 # ===========================================================================
-# 5. PREDIKSI & EVALUASI MODEL
+# 5. PREDIKSI HARGA PANGAN
 # ===========================================================================
-elif menu == "Prediksi & Evaluasi Model":
-    st.title("Prediksi & Evaluasi Model (Output Asli Penelitian)")
+elif menu == "Prediksi Harga Pangan":
+    st.markdown("### Analisis Prediksi & Proyeksi Harga Pangan (Output Asli Penelitian)")
 
     c_pk, c_ph = st.columns([2, 2])
     with c_pk:
@@ -453,10 +717,10 @@ elif menu == "Prediksi & Evaluasi Model":
 
             last_end = hyb.iloc[-1]
             m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Harga Acuan (Aktual)", fmt_rp(last_end["Harga acuan (Rp)"]), str(last_end["Tanggal acuan"]))
-            m2.metric(f"Hybrid ({hor_p}H)", fmt_rp(last_end["Prediksi (Rp)"]), f"{last_end['Perubahan (%)']:+.2f}%")
-            m3.metric("Batas Bawah 80%", fmt_rp(last_end["Batas bawah 80% (Rp)"]))
-            m4.metric("Batas Atas 80%", fmt_rp(last_end["Batas atas 80% (Rp)"]))
+            render_kpi_card(m1, "Harga Acuan (Aktual)", fmt_rp(last_end["Harga acuan (Rp)"]), str(last_end["Tanggal acuan"]), "PIHPS")
+            render_kpi_card(m2, f"Hybrid ({hor_p}H)", fmt_rp(last_end["Prediksi (Rp)"]), f"Perubahan: {last_end['Perubahan (%)']:+.2f}%", "UTAMA")
+            render_kpi_card(m3, "Batas Bawah 80%", fmt_rp(last_end["Batas bawah 80% (Rp)"]), "Confidence Interval", "LOWER")
+            render_kpi_card(m4, "Batas Atas 80%", fmt_rp(last_end["Batas atas 80% (Rp)"]), "Confidence Interval", "UPPER", warn=True)
 
             fig_p = go.Figure()
             fig_p.add_trace(go.Scatter(
@@ -488,9 +752,11 @@ elif menu == "Prediksi & Evaluasi Model":
                 line=dict(color="#0284c7", dash="dot"),
             ))
             fig_p.update_layout(
-                title=f"Proyeksi Harga {kom_p} (Horizon s.d. {hor_p} Hari) — Geser / Zoom Grafik",
+                title=f"Proyeksi Harga {kom_p} (Horizon s.d. {hor_p} Hari) — Geser / Zoom Slider di Bawah",
                 xaxis_rangeslider_visible=True,
                 hovermode="x unified",
+                plot_bgcolor="#FFFFFF",
+                paper_bgcolor="#FFFFFF",
             )
             st.plotly_chart(fig_p, width="stretch")
             st.dataframe(fc_sub, width="stretch", hide_index=True)
@@ -508,7 +774,7 @@ elif menu == "Prediksi & Evaluasi Model":
                 y=["harga_aktual", "prediksi_Hybrid LSTM-XGBoost", "prediksi_LSTM", "prediksi_XGBoost", "prediksi_Naive"],
                 title=f"Backtest Data Uji: Aktual vs Prediksi ({kom_p}, Horizon {hor_p} Hari)",
             )
-            fig_bt.update_layout(hovermode="x unified")
+            fig_bt.update_layout(hovermode="x unified", plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
             st.plotly_chart(fig_bt, width="stretch")
 
 
@@ -516,24 +782,34 @@ elif menu == "Prediksi & Evaluasi Model":
 # 6. SISTEM EARLY WARNING
 # ===========================================================================
 elif menu == "Sistem Early Warning":
-    st.title("Sistem Early Warning Harga Pangan")
-    cw1, cw2 = st.columns(2)
-    with cw1:
-        t_waspada = st.slider("Ambang Batas Waspada (%)", 1.0, 15.0, 5.0, 0.5)
-    with cw2:
-        t_tinggi = st.slider("Ambang Batas Tekanan Tinggi (%)", 5.0, 30.0, 10.0, 0.5)
+    st.markdown("### Sistem Early Warning Harga Pangan")
+    st.caption(f"Ambang batas aktif: Waspada >= {st.session_state.ew_waspada}% | Tekanan Tinggi >= {st.session_state.ew_tinggi}%")
 
     ew_df = df_summary.copy()
 
     def classify(pct):
-        if pct >= t_tinggi:
+        if pct >= st.session_state.ew_tinggi:
             return "TEKANAN TINGGI"
-        if pct >= t_waspada:
+        if pct >= st.session_state.ew_waspada:
             return "WASPADA"
-        if pct <= -t_waspada:
+        if pct <= -st.session_state.ew_waspada:
             return "PENURUNAN"
         return "NORMAL"
 
     ew_df["Status"] = ew_df["Perubahan 7H (%)"].apply(classify)
     ew_df["Harga Terakhir"] = ew_df["Harga Terakhir"].apply(fmt_rp)
     st.dataframe(ew_df, width="stretch", hide_index=True)
+
+
+# ===========================================================================
+# 7. PARAMETER SISTEM (KHUSUS ADMIN PEMDA)
+# ===========================================================================
+elif menu == "Parameter Sistem (Admin)" and is_admin:
+    st.markdown("### Parameter Sistem — Pemerintah Daerah")
+    with st.form("ew_admin_form"):
+        w = st.slider("Ambang Batas Waspada (%)", 1.0, 15.0, float(st.session_state.ew_waspada), 0.5)
+        t = st.slider("Ambang Batas Tekanan Tinggi (%)", 5.0, 30.0, float(st.session_state.ew_tinggi), 0.5)
+        if st.form_submit_button("Simpan Parameter", type="primary"):
+            st.session_state.ew_waspada = w
+            st.session_state.ew_tinggi = t
+            st.success(f"Parameter diperbarui: Waspada >= {w}%, Tinggi >= {t}%.")

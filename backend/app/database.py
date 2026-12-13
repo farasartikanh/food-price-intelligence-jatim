@@ -9,6 +9,8 @@ Cara mengganti database:
      - MySQL   : mysql+pymysql://root:@localhost:3306/food_price_jatim
      - Postgres: postgresql://user:pass@localhost/food_price_jatim
 """
+import os
+import shutil
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 from .config import settings
@@ -16,6 +18,14 @@ from .config import settings
 
 def _build_engine():
     url = settings.DATABASE_URL
+
+    # Pada Vercel (read-only filesystem), salin food_price.db ke /tmp agar bisa baca-tulis
+    if os.environ.get("VERCEL") and url.startswith("sqlite"):
+        src_db = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "food_price.db")
+        tmp_db = "/tmp/food_price.db"
+        if os.path.exists(src_db) and not os.path.exists(tmp_db):
+            shutil.copy2(src_db, tmp_db)
+        url = f"sqlite:///{tmp_db}"
 
     # ── SQLite ────────────────────────────────────────────────────────────────
     if url.startswith("sqlite"):

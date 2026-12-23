@@ -51,7 +51,7 @@ export default function EarlyWarningPage() {
               Sistem Peringatan Dini (Early Warning System)
             </h1>
             <p className="text-xs text-gray-500 mt-1">
-              Deteksi anomali lonjakan atau penurunan drastis harga pangan strategis di Provinsi Jawa Tengah
+              Deteksi anomali lonjakan atau penurunan drastis harga pangan strategis di Provinsi Jawa Timur
             </p>
           </div>
           <button onClick={fetchData} className="btn-secondary text-xs">

@@ -1,16 +1,16 @@
 import api from './axiosInstance'
 
 export const dashboardApi = {
-  getSummary: (wilayah = 'Jawa Tengah') =>
+  getSummary: (wilayah = 'Jawa Timur') =>
     api.get('/api/dashboard/summary', { params: { wilayah } }),
 
-  getBiStats: (wilayah = 'Jawa Tengah') =>
+  getBiStats: (wilayah = 'Jawa Timur') =>
     api.get('/api/dashboard/bi-stats', { params: { wilayah } }),
 
   getPriceTrend: (wilayah, komoditas, hari = 30) =>
     api.get('/api/dashboard/price-trend', { params: { wilayah, komoditas, hari } }),
 
-  getEarlyWarnings: (wilayah = 'Jawa Tengah') =>
+  getEarlyWarnings: (wilayah = 'Jawa Timur') =>
     api.get('/api/dashboard/early-warnings', { params: { wilayah } }),
 }
 

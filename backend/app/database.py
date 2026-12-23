@@ -17,9 +17,15 @@ from .config import settings
 
 
 def _build_engine():
-    url = settings.DATABASE_URL
+    url = os.getenv("DATABASE_URL") or settings.DATABASE_URL
 
-    # Pada Vercel (read-only filesystem), salin food_price.db ke /tmp agar bisa baca-tulis
+    # Normalisasi URL PostgreSQL (Neon / Vercel) agar memakai driver psycopg v3
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = url.replace(prefix, "postgresql+psycopg://", 1)
+            break
+
+    # Pada Vercel (read-only filesystem) jika masih SQLite, salin food_price.db ke /tmp
     if os.environ.get("VERCEL") and url.startswith("sqlite"):
         src_db = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "food_price.db")
         tmp_db = "/tmp/food_price.db"

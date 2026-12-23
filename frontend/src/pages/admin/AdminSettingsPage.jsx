@@ -70,7 +70,7 @@ export default function AdminSettingsPage() {
           Pengaturan Sistem & Early Warning
         </h1>
         <p className="text-xs text-gray-500 mt-1">
-          Konfigurasi sensitivitas deteksi dini lonjakan harga pangan di wilayah Jawa Tengah
+          Konfigurasi sensitivitas deteksi dini lonjakan harga pangan di wilayah Jawa Timur
         </p>
       </div>
 

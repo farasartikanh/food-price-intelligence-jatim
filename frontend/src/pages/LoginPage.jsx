@@ -204,17 +204,11 @@ export default function LoginPage() {
         <div className="w-full max-w-md space-y-5">
           <div>
             <h2 className="text-2xl font-black text-slate-900 tracking-tight">Portal Akses Pengguna</h2>
-            <p className="text-slate-600 text-xs mt-1 leading-relaxed">
-              Masuk dengan akun Anda, atau klik salah satu <strong>Akun Demo</strong> di bawah untuk mengisi username &amp; kata sandi secara otomatis.
-            </p>
           </div>
 
           {/* Role Cards Quick Select — Label Kredensial Demo & Indikator Aktif Jelas */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                Isi Akun Demo (Klik Profil)
-              </p>
+            <div className="flex items-center justify-end">
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 Otomatis Terisi
               </span>

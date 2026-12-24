@@ -11,15 +11,6 @@ import clsx from 'clsx'
 
 const DEMO_ROLES = [
   {
-    type: 'pemerintah_daerah',
-    icon: ShieldCheck,
-    logoUrl: '/pemda-jatim.webp',
-    badge: 'ADMIN / PENGELOLA',
-    label: 'Pemerintah Daerah',
-    desc: 'Pengelola kebijakan, impor data PIHPS, & pengaturan sistem',
-    demo: { user: 'pemda', pass: 'Pemda123!' },
-  },
-  {
     type: 'analis_peneliti',
     icon: FlaskConical,
     badge: 'AKSES ANALITIK',

@@ -181,7 +181,7 @@ export default function PredictionPage() {
               <div className="card relative overflow-hidden border-2 border-purple-500 shadow-sm bg-gradient-to-br from-white to-purple-50/30">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-extrabold text-purple-700 uppercase tracking-wider flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5" /> Model Utama (Hybrid)
+                    <Sparkles className="w-3.5 h-3.5" /> Model Hybrid
                   </span>
                   <span className="bg-purple-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full">
                     LSTM + XGBoost

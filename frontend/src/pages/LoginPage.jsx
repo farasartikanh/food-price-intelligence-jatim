@@ -3,22 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { authApi } from '../api/authApi'
 import {
-  ShieldCheck, Eye, EyeOff, FlaskConical, Store,
+  Eye, EyeOff, FlaskConical, Store,
   Users, ArrowRight, CheckCircle2, Lock, AlertTriangle,
   UserPlus, KeyRound, X
 } from 'lucide-react'
 import clsx from 'clsx'
 
 const DEMO_ROLES = [
-  {
-    type: 'pemerintah_daerah',
-    icon: ShieldCheck,
-    logoUrl: '/pemda-jatim.webp',
-    badge: 'ADMIN / PENGELOLA',
-    label: 'Pemerintah Daerah',
-    desc: 'Pengelola kebijakan, impor data PIHPS, & pengaturan sistem',
-    demo: { user: 'pemda', pass: 'Pemda123!' },
-  },
   {
     type: 'analis_peneliti',
     icon: FlaskConical,
@@ -33,7 +24,7 @@ const DEMO_ROLES = [
     badge: 'AKSES PASAR',
     label: 'Pedagang dan Pengusaha',
     desc: 'Pemantauan komparasi harga pasar & selisih antar komoditas',
-    demo: { user: 'pelaku_usaha', pass: 'Usaha123!' },
+    demo: { user: 'pedagang dan pengusaha', pass: 'pedagang123' },
   },
   {
     type: 'masyarakat_umum',

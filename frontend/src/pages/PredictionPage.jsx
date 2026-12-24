@@ -162,7 +162,7 @@ export default function PredictionPage() {
             )}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            Evaluasi Model &amp; Metrik Akurasi (t+1)
+            Evaluasi Model &amp; Metrik Akurasi (Horizon {horizonHari} Hari)
           </button>
         </div>
       </div>
@@ -459,7 +459,7 @@ export default function PredictionPage() {
             {/* Tabel Metrik Evaluasi Model Prediksi */}
             <div className="card">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="section-title">Tabel Metrik Evaluasi Model Prediksi ({komoditas})</h3>
+                <h3 className="section-title">Tabel Metrik Evaluasi Model Prediksi ({komoditas} — Horizon {horizonHari} Hari)</h3>
                 <span className="text-xs text-gray-400">Wilayah: {PROVINSI_UTAMA}</span>
               </div>
               <div className="overflow-x-auto">
@@ -521,7 +521,7 @@ export default function PredictionPage() {
             {/* Grafik Evaluasi Backtest: Aktual vs Prediksi Historis */}
             <div className="card">
               <div className="mb-2">
-                <h3 className="section-title">Grafik Evaluasi Backtest: Harga Aktual vs Prediksi (30 Hari Terakhir)</h3>
+                <h3 className="section-title">Grafik Evaluasi Backtest: Harga Aktual vs Prediksi (Horizon {horizonHari} Hari, 90 Hari Terakhir)</h3>
                 <p className="text-xs text-gray-400 mt-0.5">Komoditas: {komoditas} di Provinsi Jawa Timur</p>
               </div>
               <ResponsiveContainer width="100%" height={320}>

@@ -7,5 +7,11 @@ export const authApi = {
   register: (payload) =>
     api.post('/api/auth/register', payload),
 
+  forgotPassword: (identifier) =>
+    api.post('/api/auth/forgot-password', { identifier }),
+
+  resetPassword: (reset_token, new_password) =>
+    api.post('/api/auth/reset-password', { reset_token, new_password }),
+
   getMe: () => api.get('/api/auth/me'),
 }

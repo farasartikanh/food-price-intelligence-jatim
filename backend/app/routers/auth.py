@@ -1,6 +1,10 @@
 """Router autentikasi: login dan profil pengguna."""
+from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
+from jose import JWTError, jwt
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
+from ..config import settings
 from ..database import get_db
 from ..models.user import User
 from ..schemas.auth import LoginRequest, LoginResponse, UserInfo
@@ -120,3 +124,78 @@ def register_public(request: PublicRegisterRequest, db: Session = Depends(get_db
             user_type=new_user.user_type,
         ),
     )
+
+
+class ForgotPasswordRequest(BaseModel):
+    identifier: str
+
+
+class ResetPasswordRequest(BaseModel):
+    reset_token: str
+    new_password: str
+
+
+@router.post("/forgot-password")
+def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Verifikasi username/email dan buat token reset kata sandi (berlaku 15 menit)."""
+    ident = request.identifier.strip().lower()
+    if not ident:
+        raise HTTPException(status_code=400, detail="Masukkan username atau email terdaftar.")
+
+    user = db.query(User).filter(
+        or_(User.username == ident, User.email == ident),
+        User.is_active == True,
+    ).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Akun dengan username atau email tersebut tidak ditemukan.",
+        )
+
+    expire = datetime.utcnow() + timedelta(minutes=15)
+    reset_token = jwt.encode(
+        {
+            "sub": str(user.id),
+            "username": user.username,
+            "purpose": "password_reset",
+            "exp": expire,
+        },
+        settings.SECRET_KEY,
+        algorithm=settings.ALGORITHM,
+    )
+    return {
+        "pesan": "Akun terverifikasi. Silakan buat kata sandi baru.",
+        "username": user.username,
+        "email": user.email,
+        "reset_token": reset_token,
+    }
+
+
+@router.post("/reset-password")
+def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db)):
+    """Simpan kata sandi baru ke database berdasarkan token reset yang valid."""
+    if len(request.new_password) < 6:
+        raise HTTPException(status_code=400, detail="Kata sandi baru minimal 6 karakter.")
+
+    try:
+        payload = jwt.decode(
+            request.reset_token,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
+        )
+        if payload.get("purpose") != "password_reset":
+            raise HTTPException(status_code=400, detail="Token reset tidak valid.")
+        user_id = int(payload.get("sub"))
+    except (JWTError, TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Token reset tidak valid atau sudah kedaluwarsa.",
+        )
+
+    user = db.query(User).filter(User.id == user_id, User.is_active == True).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Pengguna tidak ditemukan.")
+
+    user.hashed_password = hash_password(request.new_password)
+    db.commit()
+    return {"pesan": f"Kata sandi untuk akun '{user.username}' berhasil diperbarui."}

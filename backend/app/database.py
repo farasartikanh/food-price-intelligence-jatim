@@ -105,5 +105,5 @@ def get_db():
 
 def create_all_tables():
     """Buat semua tabel di database. Dipanggil saat startup."""
-    from .models import user, price, prediction, model_metric, early_warning_setting, import_history  # noqa
+    from .models import user, price, prediction, model_metric, early_warning_setting, import_history, password_reset_code  # noqa
     Base.metadata.create_all(bind=engine)

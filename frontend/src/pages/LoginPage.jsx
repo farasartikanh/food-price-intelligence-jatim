@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { authApi } from '../api/authApi'
 import {
   ShieldCheck, Eye, EyeOff, FlaskConical, Store,
   Users, ArrowRight, CheckCircle2, Lock, AlertTriangle,
@@ -56,15 +55,8 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [demoNotice, setDemoNotice] = useState('')
 
-  // Modal Lupa Kata Sandi (Reset Real ke Database)
+  // Modal Lupa Kata Sandi (Aman: arahkan ke Admin Pemerintah Daerah)
   const [showForgot, setShowForgot] = useState(false)
-  const [forgotInput, setForgotInput] = useState('')
-  const [forgotStep, setForgotStep] = useState(1) // 1: cari akun, 2: buat sandi baru, 3: sukses
-  const [forgotLoading, setForgotLoading] = useState(false)
-  const [forgotError, setForgotError] = useState('')
-  const [resetInfo, setResetInfo] = useState({ username: '', email: '', reset_token: '' })
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
 
   // Modal Daftar Akun Baru (Masyarakat Umum & Pelaku Usaha Pangan)
   const [showRegister, setShowRegister] = useState(false)
@@ -302,14 +294,7 @@ export default function LoginPage() {
                 </label>
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowForgot(true)
-                    setForgotStep(1)
-                    setForgotError('')
-                    setForgotInput('')
-                    setNewPassword('')
-                    setConfirmPassword('')
-                  }}
+                  onClick={() => setShowForgot(true)}
                   className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline flex items-center gap-1"
                 >
                   <KeyRound className="w-3 h-3" /> Lupa kata sandi?
@@ -396,7 +381,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Modal Lupa Kata Sandi (Real Database Reset) */}
+      {/* Modal Lupa Kata Sandi (Aman: Tanpa Reset Publik Tanpa Verifikasi) */}
       {showForgot && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
@@ -408,131 +393,16 @@ export default function LoginPage() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            {forgotError && (
-              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
-                {forgotError}
-              </div>
-            )}
-
-            {forgotStep === 1 && (
-              <>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Masukkan <strong>username</strong> atau <strong>email</strong> akun terdaftar Anda untuk memverifikasi akun dan mengatur kata sandi baru.
-                </p>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    setForgotError('')
-                    setForgotLoading(true)
-                    try {
-                      const res = await authApi.forgotPassword(forgotInput)
-                      setResetInfo({
-                        username: res.data.username,
-                        email: res.data.email,
-                        reset_token: res.data.reset_token,
-                      })
-                      setForgotStep(2)
-                    } catch (err) {
-                      setForgotError(err.response?.data?.detail || 'Akun tidak ditemukan.')
-                    } finally {
-                      setForgotLoading(false)
-                    }
-                  }}
-                  className="space-y-3"
-                >
-                  <input
-                    type="text"
-                    required
-                    value={forgotInput}
-                    onChange={(e) => setForgotInput(e.target.value)}
-                    placeholder="Username atau email akun"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"
-                  />
-                  <button
-                    type="submit"
-                    disabled={forgotLoading}
-                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-50"
-                  >
-                    {forgotLoading ? 'Memeriksa Akun...' : 'Kirim Permintaan Reset'}
-                  </button>
-                </form>
-              </>
-            )}
-
-            {forgotStep === 2 && (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault()
-                  setForgotError('')
-                  if (newPassword !== confirmPassword) {
-                    setForgotError('Konfirmasi kata sandi baru tidak cocok.')
-                    return
-                  }
-                  setForgotLoading(true)
-                  try {
-                    await authApi.resetPassword(resetInfo.reset_token, newPassword)
-                    setForm({ username: resetInfo.username, password: newPassword })
-                    setForgotStep(3)
-                  } catch (err) {
-                    setForgotError(err.response?.data?.detail || 'Gagal memperbarui kata sandi.')
-                  } finally {
-                    setForgotLoading(false)
-                  }
-                }}
-                className="space-y-3"
-              >
-                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
-                  Akun ditemukan: <strong>{resetInfo.username}</strong> ({resetInfo.email})
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Kata Sandi Baru</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimal 6 karakter"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Ulangi Kata Sandi Baru</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Ketik ulang kata sandi baru"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={forgotLoading}
-                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-50"
-                >
-                  {forgotLoading ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}
-                </button>
-              </form>
-            )}
-
-            {forgotStep === 3 && (
-              <div className="space-y-3">
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
-                  Kata sandi untuk <strong>{resetInfo.username}</strong> berhasil diperbarui di database. Form login sudah diisi dengan kata sandi baru Anda.
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowForgot(false)}
-                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
-                >
-                  Lanjut Masuk
-                </button>
-              </div>
-            )}
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+              Demi keamanan akun, pengaturan ulang kata sandi tidak dapat dilakukan secara langsung tanpa verifikasi. <strong>Hubungi Pemerintah Daerah (Admin)</strong> melalui menu Manajemen Akun untuk mendapatkan kata sandi sementara.
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowForgot(false)}
+              className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+            >
+              Mengerti
+            </button>
           </div>
         </div>
       )}

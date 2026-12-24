@@ -478,6 +478,28 @@ def toggle_user_status(
     return {"pesan": f"Status pengguna '{u.username}' diubah menjadi {'Aktif' if u.is_active else 'Nonaktif'}."}
 
 
+@router.post("/users/{user_id}/reset-password")
+def admin_reset_user_password(
+    user_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    """Reset kata sandi pengguna menjadi kata sandi sementara (khusus Admin Pemerintah Daerah)."""
+    import secrets
+    u = db.query(User).filter(User.id == user_id).first()
+    if not u:
+        raise HTTPException(status_code=404, detail="Pengguna tidak ditemukan.")
+
+    temp_pass = secrets.token_urlsafe(8)
+    u.hashed_password = hash_password(temp_pass)
+    db.commit()
+    return {
+        "pesan": f"Kata sandi untuk '{u.username}' berhasil direset.",
+        "username": u.username,
+        "temporary_password": temp_pass,
+    }
+
+
 # ─────────────────────────────────────────────────────────────
 # 3. PENGATURAN EARLY WARNING
 # ─────────────────────────────────────────────────────────────

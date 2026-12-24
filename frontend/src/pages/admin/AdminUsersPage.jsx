@@ -21,6 +21,7 @@ export default function AdminUsersPage() {
   })
   const [errorMsg, setErrorMsg] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
+  const [resetResult, setResetResult] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
   const fetchUsers = async () => {
@@ -45,6 +46,16 @@ export default function AdminUsersPage() {
       fetchUsers()
     } catch (err) {
       alert(err.response?.data?.detail || 'Gagal mengubah status pengguna.')
+    }
+  }
+
+  const handleResetPassword = async (user) => {
+    if (!window.confirm(`Reset kata sandi untuk akun "${user.username}" menjadi kata sandi sementara?`)) return
+    try {
+      const res = await adminApi.resetUserPassword(user.id)
+      setResetResult(res.data)
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Gagal mereset kata sandi pengguna.')
     }
   }
 
@@ -100,6 +111,21 @@ export default function AdminUsersPage() {
         </div>
       )}
 
+      {resetResult && (
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center justify-between gap-4">
+          <div>
+            <p className="font-bold">Kata sandi sementara untuk akun "{resetResult.username}" berhasil dibuat:</p>
+            <p className="mt-1 font-mono text-sm font-black bg-white px-2.5 py-1 rounded border border-amber-200 inline-block">
+              {resetResult.temporary_password}
+            </p>
+            <p className="mt-1 text-[11px] text-amber-800">Berikan sandi sementara ini kepada pengguna dan sarankan segera menggantinya setelah login.</p>
+          </div>
+          <button onClick={() => setResetResult(null)} className="text-xs font-bold px-2 py-1 rounded hover:bg-amber-100">
+            Tutup
+          </button>
+        </div>
+      )}
+
       {/* Tabel Pengguna */}
       <div className="card">
         {loading ? (
@@ -147,7 +173,13 @@ export default function AdminUsersPage() {
                           {u.is_active ? 'Aktif' : 'Nonaktif'}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-right">
+                      <td className="py-3 px-3 text-right space-x-2">
+                        <button
+                          onClick={() => handleResetPassword(u)}
+                          className="text-xs font-medium px-3 py-1 rounded-lg border border-amber-300 text-amber-700 hover:bg-amber-50 transition-colors"
+                        >
+                          Reset Sandi
+                        </button>
                         <button
                           onClick={() => handleToggleStatus(u.id)}
                           className={clsx(

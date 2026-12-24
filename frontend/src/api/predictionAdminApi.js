@@ -14,6 +14,7 @@ export const adminApi = {
   getUsers: () => api.get('/api/admin/users'),
   createUser: (data) => api.post('/api/admin/users', data),
   toggleUserStatus: (userId) => api.patch(`/api/admin/users/${userId}/toggle-status`),
+  resetUserPassword: (userId) => api.post(`/api/admin/users/${userId}/reset-password`),
   getEarlyWarningSetting: () => api.get('/api/admin/settings/early-warning'),
   updateEarlyWarningSetting: (data) => api.put('/api/admin/settings/early-warning', data),
 }

@@ -210,11 +210,11 @@ export default function PredictionPage() {
                 </p>
               </div>
 
-              {/* Kartu 2: Rentang Toleransi / Confidence Interval 95% */}
+              {/* Kartu 2: Rentang Toleransi / Confidence Interval 80% */}
               <div className="card border border-blue-200 bg-gradient-to-br from-white to-blue-50/30">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-extrabold text-blue-700 uppercase tracking-wider flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5" /> Rentang Toleransi (95% CI)
+                    <ShieldCheck className="w-3.5 h-3.5" /> Rentang Toleransi (80% CI)
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">Batas Fluktuasi Pasar yang Wajar:</p>
@@ -369,7 +369,7 @@ export default function PredictionPage() {
                   <Line
                     type="monotone"
                     dataKey="upper_bound"
-                    name="Batas Atas (95% CI)"
+                    name="Batas Atas (80% CI)"
                     stroke="#93c5fd"
                     strokeWidth={1}
                     strokeDasharray="3 3"
@@ -379,7 +379,7 @@ export default function PredictionPage() {
                   <Line
                     type="monotone"
                     dataKey="lower_bound"
-                    name="Batas Bawah (95% CI)"
+                    name="Batas Bawah (80% CI)"
                     stroke="#93c5fd"
                     strokeWidth={1}
                     strokeDasharray="3 3"

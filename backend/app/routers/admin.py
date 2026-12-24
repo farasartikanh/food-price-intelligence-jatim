@@ -335,12 +335,7 @@ async def import_prices_csv(
 
     db.commit()
 
-    # Jika import data asli, otomatis sinkronkan model prediksi (LSTM, XGBoost, Naive) & metrik evaluasi
-    if not is_dummy:
-        try:
-            generate_predictions_and_metrics(db, wilayah="Jawa Timur")
-        except Exception as e:
-            print(f"Peringatan saat pembaruan prediksi: {e}")
+    # Impor harga tidak menimpa prediksi dan metrik hasil model.
 
     # Catat riwayat import
     history = ImportHistory(

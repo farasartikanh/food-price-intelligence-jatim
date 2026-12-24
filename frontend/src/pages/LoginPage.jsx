@@ -11,6 +11,16 @@ import clsx from 'clsx'
 
 const DEMO_ROLES = [
   {
+    type: 'pemerintah_daerah',
+    icon: ShieldCheck,
+    logoUrl: '/pemda-jatim.webp',
+    badge: 'ADMIN / PENGELOLA',
+    label: 'Pemerintah Daerah',
+    desc: 'Pengelola kebijakan, impor data PIHPS, & pengaturan sistem',
+    manualOnly: true,
+    demo: null,
+  },
+  {
     type: 'analis_peneliti',
     icon: FlaskConical,
     badge: 'AKSES ANALITIK',
@@ -96,6 +106,12 @@ export default function LoginPage() {
   }
 
   const handleSelectRole = (role) => {
+    if (role.manualOnly || !role.demo) {
+      setForm({ username: '', password: '' })
+      setError('')
+      setDemoNotice('Akun Pemerintah Daerah (Admin) tidak dapat diisi otomatis. Silakan masukkan username dan kata sandi secara manual.')
+      return
+    }
     setForm({ username: role.demo.user, password: role.demo.pass })
     setError('')
     setDemoNotice(`Akun demo "${role.label}" (${role.demo.user}) telah diisi otomatis. Klik Masuk untuk melanjutkan.`)
@@ -207,7 +223,7 @@ export default function LoginPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {DEMO_ROLES.map((role) => {
                 const Icon = role.icon
-                const isSelected = form.username === role.demo.user
+                const isSelected = role.demo ? form.username === role.demo.user : false
                 return (
                   <button
                     key={role.type}
@@ -217,6 +233,8 @@ export default function LoginPage() {
                       'p-3 rounded-xl text-left transition-all flex flex-col justify-between relative',
                       isSelected
                         ? 'bg-emerald-50 border-2 border-emerald-600 ring-2 ring-emerald-500/20 text-slate-900 shadow-sm'
+                        : role.manualOnly
+                        ? 'bg-amber-50/50 border border-amber-200 text-slate-700 hover:border-amber-300 hover:bg-amber-50'
                         : 'bg-slate-50 border border-slate-200 text-slate-700 hover:border-slate-400 hover:bg-slate-100/80'
                     )}
                   >
@@ -230,10 +248,17 @@ export default function LoginPage() {
                         <div className="flex items-center gap-1">
                           <span className={clsx(
                             'text-[9px] font-bold px-1.5 py-0.5 rounded',
-                            isSelected ? 'bg-emerald-200/80 text-emerald-900' : 'bg-slate-200 text-slate-700'
+                            isSelected
+                              ? 'bg-emerald-200/80 text-emerald-900'
+                              : role.manualOnly
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-slate-200 text-slate-700'
                           )}>
                             {role.badge}
                           </span>
+                          {role.manualOnly && (
+                            <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" title="Login Manual" />
+                          )}
                           {isSelected && (
                             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                           )}
@@ -244,6 +269,11 @@ export default function LoginPage() {
                     <p className="text-[11px] text-slate-600 leading-snug mt-1.5">
                       {role.desc}
                     </p>
+                    {role.manualOnly && (
+                      <p className="text-[10px] font-semibold text-amber-700 mt-1.5 flex items-center gap-1">
+                        <Lock className="w-3 h-3" /> Login Manual (Tidak Otomatis)
+                      </p>
+                    )}
                   </button>
                 )
               })}

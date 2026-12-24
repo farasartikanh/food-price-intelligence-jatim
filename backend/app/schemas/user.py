@@ -10,7 +10,7 @@ USER_TYPES = ["pemerintah_daerah", "analis_peneliti", "pelaku_usaha", "masyaraka
 USER_TYPE_LABELS = {
     "pemerintah_daerah": "Pemerintah Daerah",
     "analis_peneliti": "Analis & Peneliti",
-    "pelaku_usaha": "Pelaku Usaha Pangan",
+    "pelaku_usaha": "Pedagang dan Pengusaha",
     "masyarakat_umum": "Masyarakat Umum",
 }
 

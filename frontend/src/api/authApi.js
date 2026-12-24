@@ -7,11 +7,11 @@ export const authApi = {
   register: (payload) =>
     api.post('/api/auth/register', payload),
 
-  forgotPassword: (email) =>
-    api.post('/api/auth/forgot-password', { email }),
+  forgotPassword: (identifier) =>
+    api.post('/api/auth/forgot-password', { identifier }),
 
-  resetPassword: (email, kode, new_password) =>
-    api.post('/api/auth/reset-password', { email, kode, new_password }),
+  resetPassword: (identifier, kode, new_password) =>
+    api.post('/api/auth/reset-password', { identifier, kode, new_password }),
 
   changePassword: (old_password, new_password) =>
     api.post('/api/auth/change-password', { old_password, new_password }),

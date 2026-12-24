@@ -65,7 +65,7 @@ export const USER_TYPES = {
     badge: 'border-blue-200 text-blue-700 bg-blue-50',
   },
   pelaku_usaha: {
-    label: 'Pelaku Usaha Pangan',
+    label: 'Pedagang dan Pengusaha',
     icon: '🏪',
     role: 'user',
     description: 'Pemantauan disparitas harga harian pasar komoditas',

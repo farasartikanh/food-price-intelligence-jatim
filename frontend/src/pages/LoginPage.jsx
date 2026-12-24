@@ -31,7 +31,7 @@ const DEMO_ROLES = [
     type: 'pelaku_usaha',
     icon: Store,
     badge: 'AKSES PASAR',
-    label: 'Pelaku Usaha Pangan',
+    label: 'Pedagang dan Pengusaha',
     desc: 'Pemantauan komparasi harga pasar & selisih antar komoditas',
     demo: { user: 'pelaku_usaha', pass: 'Usaha123!' },
   },
@@ -58,7 +58,7 @@ export default function LoginPage() {
 
   // Modal Lupa Kata Sandi (OTP 6 Digit via Email SMTP)
   const [showForgot, setShowForgot] = useState(false)
-  const [forgotEmail, setForgotEmail] = useState('')
+  const [forgotIdentifier, setForgotIdentifier] = useState('')
   const [forgotStep, setForgotStep] = useState(1) // 1: input email, 2: input kode + sandi baru, 3: sukses
   const [forgotMsg, setForgotMsg] = useState('')
   const [forgotError, setForgotError] = useState('')
@@ -388,7 +388,7 @@ export default function LoginPage() {
               </button>
             </div>
             <p className="text-[11px] text-slate-600 text-center">
-              Pendaftaran mandiri tersedia untuk <strong>Masyarakat Umum</strong> &amp; <strong>Pelaku Usaha Pangan</strong>.
+              Pendaftaran mandiri tersedia untuk <strong>Masyarakat Umum</strong> &amp; <strong>Pedagang dan Pengusaha</strong>.
             </p>
           </div>
 
@@ -424,7 +424,7 @@ export default function LoginPage() {
                   setForgotError('')
                   setForgotLoading(true)
                   try {
-                    const res = await authApi.forgotPassword(forgotEmail)
+                    const res = await authApi.forgotPassword(forgotIdentifier)
                     setForgotMsg(res.data.pesan)
                     setForgotStep(2)
                   } catch (err) {
@@ -436,14 +436,14 @@ export default function LoginPage() {
                 className="space-y-3"
               >
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Masukkan <strong>email</strong> akun Anda. Jika terdaftar, kode verifikasi 6 digit akan dikirimkan ke email tersebut (berlaku 10 menit).
+                  Masukkan <strong>username</strong> atau <strong>email</strong> akun Anda. Jika akun terdaftar, kode verifikasi 6 digit akan dikirimkan ke email yang terdaftar pada akun tersebut (berlaku 10 menit).
                 </p>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={forgotEmail}
-                  onChange={(e) => setForgotEmail(e.target.value)}
-                  placeholder="nama@email.com"
+                  value={forgotIdentifier}
+                  onChange={(e) => setForgotIdentifier(e.target.value)}
+                  placeholder="Username atau email terdaftar"
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"
                 />
                 <button
@@ -470,7 +470,7 @@ export default function LoginPage() {
                   }
                   setForgotLoading(true)
                   try {
-                    await authApi.resetPassword(forgotEmail, resetCode, newPassword)
+                    await authApi.resetPassword(forgotIdentifier, resetCode, newPassword)
                     setForgotStep(3)
                   } catch (err) {
                     setForgotError(err.response?.data?.detail || 'Kode verifikasi tidak valid.')
@@ -587,7 +587,7 @@ export default function LoginPage() {
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"
                 >
                   <option value="masyarakat_umum">Masyarakat Umum</option>
-                  <option value="pelaku_usaha">Pelaku Usaha Pangan</option>
+                  <option value="pelaku_usaha">Pedagang dan Pengusaha</option>
                 </select>
               </div>
               <div>

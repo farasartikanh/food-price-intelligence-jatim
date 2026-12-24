@@ -5,6 +5,7 @@ import hmac
 import secrets
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from ..config import settings
 from ..database import get_db
@@ -19,7 +20,7 @@ from ..utils.email_sender import send_reset_code_email
 router = APIRouter(prefix="/api/auth", tags=["Autentikasi"])
 
 GENERIC_FORGOT_MSG = (
-    "Jika email terdaftar di sistem, kode verifikasi 6 digit telah dikirim. "
+    "Jika akun terdaftar di sistem, kode verifikasi 6 digit telah dikirim ke email terdaftar akun tersebut. "
     "Periksa kotak masuk atau folder spam Anda."
 )
 
@@ -84,12 +85,12 @@ class PublicRegisterRequest(BaseModel):
 
 @router.post("/register", response_model=LoginResponse)
 def register_public(request: PublicRegisterRequest, db: Session = Depends(get_db)):
-    """Pendaftaran akun publik khusus Masyarakat Umum dan Pelaku Usaha Pangan."""
+    """Pendaftaran akun publik khusus Masyarakat Umum dan Pedagang dan Pengusaha."""
     allowed_types = {"masyarakat_umum", "pelaku_usaha"}
     if request.user_type not in allowed_types:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Pendaftaran mandiri hanya tersedia untuk Masyarakat Umum atau Pelaku Usaha Pangan.",
+            detail="Pendaftaran mandiri hanya tersedia untuk Masyarakat Umum atau Pedagang dan Pengusaha.",
         )
     uname = request.username.strip().lower()
     if len(uname) < 3 or len(request.password) < 6:
@@ -156,11 +157,11 @@ def change_own_password(
 
 
 class ForgotPasswordEmailRequest(BaseModel):
-    email: str
+    identifier: str
 
 
 class ResetPasswordCodeRequest(BaseModel):
-    email: str
+    identifier: str
     kode: str
     new_password: str
 
@@ -168,16 +169,19 @@ class ResetPasswordCodeRequest(BaseModel):
 @router.post("/forgot-password")
 def forgot_password(request: ForgotPasswordEmailRequest, db: Session = Depends(get_db)):
     """
-    Kirim kode verifikasi 6 digit via SMTP Gmail SSL (port 465).
-    Respons selalu sama baik email terdaftar maupun tidak.
+    Terima username ATAU email. Kirim kode 6 digit hanya ke email terdaftar pada akun itu.
+    Respons selalu sama baik akun ditemukan maupun tidak. Berlaku untuk semua peran.
     Batasan: jeda 60 detik & maksimal 5 permintaan per jam per akun.
     """
-    email_clean = request.email.strip().lower()
-    if not email_clean or "@" not in email_clean:
+    ident = request.identifier.strip().lower()
+    if not ident:
         return {"pesan": GENERIC_FORGOT_MSG}
 
-    user = db.query(User).filter(User.email == email_clean, User.is_active == True).first()
-    if not user:
+    user = db.query(User).filter(
+        or_(User.username == ident, User.email == ident),
+        User.is_active == True,
+    ).first()
+    if not user or not user.email or "@" not in user.email:
         return {"pesan": GENERIC_FORGOT_MSG}
 
     now = datetime.utcnow()
@@ -232,17 +236,20 @@ def forgot_password(request: ForgotPasswordEmailRequest, db: Session = Depends(g
 @router.post("/reset-password")
 def reset_password(request: ResetPasswordCodeRequest, db: Session = Depends(get_db)):
     """
-    Verifikasi kode 6 digit & atur ulang kata sandi baru.
+    Terima username ATAU email, kode 6 digit, dan kata sandi baru.
     Berlaku 10 menit, sekali pakai, hangus setelah 5 kali salah.
     """
     if len(request.new_password) < 6:
         raise HTTPException(status_code=400, detail="Kata sandi baru minimal 6 karakter.")
 
-    email_clean = request.email.strip().lower()
+    ident = request.identifier.strip().lower()
     kode_clean = request.kode.strip()
     generic_err = "Kode verifikasi salah, kedaluwarsa, atau sudah tidak berlaku."
 
-    user = db.query(User).filter(User.email == email_clean, User.is_active == True).first()
+    user = db.query(User).filter(
+        or_(User.username == ident, User.email == ident),
+        User.is_active == True,
+    ).first()
     if not user:
         raise HTTPException(status_code=400, detail=generic_err)
 

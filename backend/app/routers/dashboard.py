@@ -44,7 +44,7 @@ def hitung_early_warning(harga_terbaru: float, harga_historis: list, setting: Ea
 
     if pct >= setting.threshold_tinggi:
         status = "tekanan"
-        label = "TEKANAN"
+        label = "TINGGI"
     elif pct >= setting.threshold_waspada:
         status = "waspada"
         label = "WASPADA"

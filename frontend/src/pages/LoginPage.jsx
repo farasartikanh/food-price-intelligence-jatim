@@ -178,7 +178,7 @@ export default function LoginPage() {
           </h1>
 
           <p className="text-slate-700 text-base leading-relaxed">
-            Platform resmi berbasis data PIHPS Bank Indonesia untuk memantau harga pangan harian, mendeteksi lonjakan harga lebih awal, dan memproyeksikan tren harga ke depan bagi masyarakat, pelaku usaha, dan pemerintah daerah.
+            Platform berbasis data PIHPS Bank Indonesia untuk memantau harga pangan harian, mendeteksi lonjakan harga lebih awal, dan memproyeksikan tren harga ke depan bagi masyarakat, pelaku usaha, dan pemerintah daerah.
           </p>
 
           <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-200 text-xs font-semibold text-slate-700">

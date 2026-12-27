@@ -43,7 +43,7 @@ export const MODEL_COLORS = {
 export const EW_STATUS = {
   normal: { label: 'NORMAL', color: 'text-emerald-700', bg: 'bg-emerald-50', badge: 'border-slate-300 text-slate-600 bg-slate-50' },
   waspada: { label: 'WASPADA', color: 'text-amber-700', bg: 'bg-amber-50', badge: 'border-amber-400 text-amber-800 bg-amber-50/70' },
-  tekanan: { label: 'TEKANAN', color: 'text-rose-700', bg: 'bg-rose-50', badge: 'border-rose-300 text-rose-700 bg-rose-50/70' },
+  tekanan: { label: 'TINGGI', color: 'text-rose-700', bg: 'bg-rose-50', badge: 'border-rose-300 text-rose-700 bg-rose-50/70' },
   turun: { label: 'PENURUNAN', color: 'text-emerald-700', bg: 'bg-emerald-50', badge: 'border-emerald-300 text-emerald-700 bg-emerald-50/70' },
   tidak_cukup: { label: 'DATA KURANG', color: 'text-slate-400', bg: 'bg-slate-50', badge: 'border-slate-200 text-slate-400 bg-slate-50' },
 }

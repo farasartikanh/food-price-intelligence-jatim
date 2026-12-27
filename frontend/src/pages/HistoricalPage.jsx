@@ -327,7 +327,6 @@ export default function HistoricalPage() {
                                 : 'text-gray-400'
                             )}
                           >
-                            {row.perubahan_harian_pct > 0 ? '+' : ''}
                             {formatPersen(row.perubahan_harian_pct)}
                           </span>
                         </td>

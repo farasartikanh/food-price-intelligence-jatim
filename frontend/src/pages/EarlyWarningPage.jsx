@@ -31,14 +31,18 @@ export default function EarlyWarningPage() {
     fetchData()
   }, [])
 
+  // Backend menamai kategori Tinggi 'tekanan'; kartu Normal mencakup juga penurunan harga
+  const getKategori = (status) =>
+    status === 'tekanan' ? 'tinggi' : status === 'waspada' ? 'waspada' : 'normal'
+
   const filteredItems = summary.filter(item => {
     if (filterStatus === 'all') return true
-    return item.early_warning?.status === filterStatus
+    return getKategori(item.early_warning?.status) === filterStatus
   })
 
-  const countTinggi = summary.filter(i => i.early_warning?.status === 'tinggi').length
-  const countWaspada = summary.filter(i => i.early_warning?.status === 'waspada').length
-  const countNormal = summary.filter(i => i.early_warning?.status === 'normal').length
+  const countTinggi = summary.filter(i => getKategori(i.early_warning?.status) === 'tinggi').length
+  const countWaspada = summary.filter(i => getKategori(i.early_warning?.status) === 'waspada').length
+  const countNormal = summary.filter(i => getKategori(i.early_warning?.status) === 'normal').length
 
   return (
     <div className="space-y-6 animate-slide-up">
@@ -107,7 +111,7 @@ export default function EarlyWarningPage() {
               </span>
               <span className="text-lg font-black text-green-600">{countNormal}</span>
             </div>
-            <p className="text-[11px] text-green-500 mt-1">Harga stabil dalam ambang batas wajar</p>
+            <p className="text-[11px] text-green-500 mt-1">Tidak ada lonjakan di atas ambang batas</p>
           </div>
         </div>
       </div>
@@ -118,7 +122,7 @@ export default function EarlyWarningPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredItems.map(item => {
             const ew = item.early_warning || {}
-            const isHigh = ew.status === 'tinggi'
+            const isHigh = getKategori(ew.status) === 'tinggi'
             const isWarning = ew.status === 'waspada'
             const satuan = getSatuan(item.komoditas)
 

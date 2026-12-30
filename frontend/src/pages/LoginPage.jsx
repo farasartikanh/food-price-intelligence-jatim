@@ -96,7 +96,7 @@ export default function LoginPage() {
       if (!err.response) {
         setError('Tidak dapat terhubung ke server. Pastikan layanan backend sudah berjalan.')
       } else if (err.response.status === 401) {
-        setError('Username atau kata sandi tidak cocok. Periksa kembali penulisan (huruf besar/kecil) atau gunakan tombol "Isi Akun Demo" di atas.')
+        setError('Username atau kata sandi tidak cocok. Periksa kembali penulisan (huruf besar/kecil).')
       } else {
         setError(err.response?.data?.detail || 'Gagal masuk ke sistem. Silakan coba lagi.')
       }

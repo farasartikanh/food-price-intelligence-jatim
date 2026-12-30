@@ -14,12 +14,14 @@ export default function EarlyWarningPage() {
   const [summary, setSummary] = useState([])
   const [filterStatus, setFilterStatus] = useState('all') // 'all' | 'waspada' | 'tinggi' | 'normal'
   const [loading, setLoading] = useState(true)
+  const [ambang, setAmbang] = useState({ waspada: 5, tinggi: 10, window: 30 })
 
   const fetchData = async () => {
     setLoading(true)
     try {
       const res = await dashboardApi.getSummary(PROVINSI_UTAMA)
       setSummary(res.data?.data || [])
+      if (res.data?.ambang) setAmbang(res.data.ambang)
     } catch (e) {
       console.error(e)
     } finally {
@@ -79,7 +81,7 @@ export default function EarlyWarningPage() {
               </span>
               <span className="text-lg font-black text-red-600">{countTinggi}</span>
             </div>
-            <p className="text-[11px] text-red-500 mt-1">Deviasi &ge; 10% dari rata-rata 30 hari</p>
+            <p className="text-[11px] text-red-500 mt-1">Deviasi &ge; {ambang.tinggi}% dari rata-rata {ambang.window} data terakhir</p>
           </div>
 
           <div
@@ -95,7 +97,7 @@ export default function EarlyWarningPage() {
               </span>
               <span className="text-lg font-black text-amber-600">{countWaspada}</span>
             </div>
-            <p className="text-[11px] text-amber-500 mt-1">Deviasi 5% – 10% dari rata-rata 30 hari</p>
+            <p className="text-[11px] text-amber-500 mt-1">Deviasi {ambang.waspada}% sampai di bawah {ambang.tinggi}% dari rata-rata {ambang.window} data terakhir</p>
           </div>
 
           <div
@@ -159,7 +161,7 @@ export default function EarlyWarningPage() {
                     </p>
                   </div>
                   <div>
-                    <span className="text-[11px] text-gray-400">Deviasi vs Rata-rata 30 Hari:</span>
+                    <span className="text-[11px] text-gray-400">Deviasi vs Rata-rata {ambang.window} Data Terakhir:</span>
                     <p
                       className={clsx(
                         'text-base font-extrabold flex items-center gap-1',

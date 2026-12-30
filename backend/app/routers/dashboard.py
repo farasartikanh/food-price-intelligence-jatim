@@ -139,7 +139,15 @@ def get_dashboard_summary(
             "satuan": SATUAN_DEFAULT.get(komoditas, "kg"),
         })
 
-    return {"wilayah": wilayah, "data": hasil}
+    return {
+        "wilayah": wilayah,
+        "data": hasil,
+        "ambang": {
+            "waspada": setting.threshold_waspada,
+            "tinggi": setting.threshold_tinggi,
+            "window": setting.window_hari,
+        },
+    }
 
 
 @router.get("/bi-stats")

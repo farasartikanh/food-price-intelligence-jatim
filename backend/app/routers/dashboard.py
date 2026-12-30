@@ -83,7 +83,7 @@ def get_dashboard_summary(
             hasil.append({
                 "komoditas": komoditas,
                 "sub_nama": komoditas.lower(),
-                "kategori": KATEGORI_KOMODITAS.get(komoditas, "Lainnya"),
+                "kategori": next((v for k, v in KATEGORI_KOMODITAS.items() if komoditas.startswith(k)), "Lainnya"),
                 "harga_terbaru": None,
                 "tanggal_terbaru": None,
                 "perubahan_harian_pct": None,
@@ -105,17 +105,16 @@ def get_dashboard_summary(
         if len(rows) >= 2 and float(rows[-2].harga) > 0:
             perubahan_harian = round(((harga_terbaru - float(rows[-2].harga)) / float(rows[-2].harga)) * 100, 2)
 
-        # Perubahan 7 hari kerja (~5-7 observasi sebelumnya)
-        perubahan_7hari = None
-        idx_7 = max(0, len(rows) - 6)
-        if len(rows) > 1 and float(rows[idx_7].harga) > 0:
-            perubahan_7hari = round(((harga_terbaru - float(rows[idx_7].harga)) / float(rows[idx_7].harga)) * 100, 2)
+        # Perubahan 7 dan 30 hari kalender, acuannya sama dengan halaman Business Intelligence
+        def perubahan_sejak(jumlah_hari):
+            batas = tanggal_terbaru - timedelta(days=jumlah_hari)
+            harga_awal = next(float(r.harga) for r in rows if r.tanggal >= batas)
+            if len(rows) > 1 and harga_awal > 0:
+                return round(((harga_terbaru - harga_awal) / harga_awal) * 100, 2)
+            return None
 
-        # Perubahan 30 hari kerja (~22 observasi sebelumnya)
-        perubahan_30hari = None
-        idx_30 = max(0, len(rows) - 22)
-        if len(rows) > 1 and float(rows[idx_30].harga) > 0:
-            perubahan_30hari = round(((harga_terbaru - float(rows[idx_30].harga)) / float(rows[idx_30].harga)) * 100, 2)
+        perubahan_7hari = perubahan_sejak(7)
+        perubahan_30hari = perubahan_sejak(30)
 
         # Sparkline: ambil 12 titik terakhir untuk grafik mini kecenderungan
         sparkline_points = [
@@ -128,7 +127,7 @@ def get_dashboard_summary(
         hasil.append({
             "komoditas": komoditas,
             "sub_nama": komoditas.lower(),
-            "kategori": KATEGORI_KOMODITAS.get(komoditas, "Lainnya"),
+            "kategori": next((v for k, v in KATEGORI_KOMODITAS.items() if komoditas.startswith(k)), "Lainnya"),
             "harga_terbaru": harga_terbaru,
             "tanggal_terbaru": tanggal_terbaru,
             "perubahan_harian_pct": perubahan_harian,

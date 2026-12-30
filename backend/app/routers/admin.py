@@ -5,7 +5,7 @@ Mengelola import data CSV, manajemen akun pengguna, dan pengaturan early warning
 import csv
 import io
 import json
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status
 from pydantic import BaseModel, EmailStr
@@ -339,7 +339,7 @@ def get_ew_setting(
         "threshold_waspada": setting.threshold_waspada,
         "threshold_tinggi": setting.threshold_tinggi,
         "window_hari": setting.window_hari,
-        "updated_at": setting.updated_at.strftime("%Y-%m-%d %H:%M") if setting.updated_at else None,
+        "updated_at": (setting.updated_at + timedelta(hours=7)).strftime("%Y-%m-%d %H:%M WIB") if setting.updated_at else None,
     }
 
 

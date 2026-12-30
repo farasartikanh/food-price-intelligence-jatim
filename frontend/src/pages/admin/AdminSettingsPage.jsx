@@ -3,7 +3,7 @@ import { adminApi } from '../../api/predictionAdminApi'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
 import {
   Settings, Sliders, ShieldAlert, CheckCircle2,
-  AlertCircle, Save, Info
+  AlertCircle, Save, Info, Upload
 } from 'lucide-react'
 
 export default function AdminSettingsPage() {
@@ -17,6 +17,38 @@ export default function AdminSettingsPage() {
   const [lastUpdated, setLastUpdated] = useState(null)
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
+
+  const [csvFile, setCsvFile] = useState(null)
+  const [uploading, setUploading] = useState(false)
+  const [uploadMsg, setUploadMsg] = useState('')
+  const [uploadError, setUploadError] = useState('')
+  const [uploadLogs, setUploadLogs] = useState([])
+
+  const handleUpload = async (e) => {
+    e.preventDefault()
+    setUploadMsg('')
+    setUploadError('')
+    setUploadLogs([])
+
+    if (!csvFile) {
+      setUploadError('Pilih file CSV terlebih dahulu.')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append('file', csvFile)
+
+    setUploading(true)
+    try {
+      const res = await adminApi.importPricesCsv(formData)
+      setUploadMsg(res.data.pesan)
+      setUploadLogs(res.data.ringkasan?.error_logs || [])
+    } catch (err) {
+      setUploadError(err.response?.data?.detail || 'Gagal mengunggah file.')
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const fetchSettings = async () => {
     setLoading(true)
@@ -205,6 +237,54 @@ export default function AdminSettingsPage() {
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Impor Data CSV */}
+      <div className="card space-y-3">
+        <h2 className="section-title flex items-center gap-2">
+          <Upload className="w-4 h-4 text-primary-600" /> Impor Data Harga (CSV)
+        </h2>
+        <p className="text-xs text-gray-500">
+          Kolom wajib: tanggal, komoditas, harga. Kolom tambahan: wilayah, satuan, sumber_data.
+          Data dengan tanggal, komoditas, dan sumber yang sama akan diperbarui.
+        </p>
+
+        {uploadMsg && (
+          <div className="p-3 bg-green-50 text-green-700 text-xs rounded-xl flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{uploadMsg}</span>
+          </div>
+        )}
+
+        {uploadError && (
+          <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{uploadError}</span>
+          </div>
+        )}
+
+        {uploadLogs.length > 0 && (
+          <ul className="text-[11px] text-red-600 list-disc pl-4">
+            {uploadLogs.map((log) => <li key={log}>{log}</li>)}
+          </ul>
+        )}
+
+        <form onSubmit={handleUpload} className="flex flex-col sm:flex-row gap-3">
+          <input
+            type="file"
+            accept=".csv"
+            onChange={(e) => setCsvFile(e.target.files[0] || null)}
+            className="input-field flex-1"
+          />
+          <button
+            type="submit"
+            disabled={uploading}
+            className="btn-primary justify-center px-5 py-2.5 text-sm"
+          >
+            <Upload className="w-4 h-4" />
+            {uploading ? 'Mengunggah...' : 'Unggah CSV'}
+          </button>
+        </form>
       </div>
     </div>
   )

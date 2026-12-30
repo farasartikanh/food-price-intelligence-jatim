@@ -57,7 +57,7 @@ def hitung_statistik(angka_list: list[float]) -> dict:
 def get_historical_data(
     komoditas: str = Query(...),
     wilayah: str = Query(default=PROVINSI_UTAMA),
-    tanggal_mulai: (None),
+    tanggal_mulai: Optional[date] = Query(None),
     tanggal_akhir: Optional[date] = Query(None),
     rentang_hari: Optional[int] = Query(default=30),
     db: Session = Depends(get_db),
@@ -118,8 +118,8 @@ def get_historical_data(
 def export_historical_csv(
     komoditas: str = Query(...),
     wilayah: str = Query(default=PROVINSI_UTAMA),
-    tanggal_mulai: (None),
-    tanggal_akhir: (None),
+    tanggal_mulai: Optional[date] = Query(None),
+    tanggal_akhir: Optional[date] = Query(None),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):

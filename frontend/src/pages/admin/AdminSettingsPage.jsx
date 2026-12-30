@@ -175,7 +175,7 @@ export default function AdminSettingsPage() {
 
               <div>
                 <label className="label-text">
-                  Jendela Observasi Historis (Hari)
+                  Jendela Observasi Historis (Jumlah Data)
                 </label>
                 <div className="relative mt-1">
                   <input
@@ -190,7 +190,7 @@ export default function AdminSettingsPage() {
                   />
                 </div>
                 <p className="text-[11px] text-gray-400 mt-1">
-                  Jumlah hari data acuan terakhir yang digunakan untuk menghitung moving average (Rekomendasi: 30 hari)
+                  Jumlah data pengamatan terakhir yang digunakan untuk menghitung moving average (Rekomendasi: 30 data)
                 </p>
               </div>
 
@@ -221,7 +221,7 @@ export default function AdminSettingsPage() {
             <p>
               <strong>Metode Perhitungan:</strong>
               <br />
-              Sistem menghitung nilai rata-rata bergerak (moving average) selama <code>window_hari</code> hari pencatatan terakhir.
+              Sistem menghitung nilai rata-rata bergerak (moving average) dari sejumlah data pengamatan terakhir sesuai isian jendela observasi.
             </p>
             <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100 font-mono text-[10px]">
               Deviasi (%) = ((Harga - Rata-rata) / Rata-rata) * 100

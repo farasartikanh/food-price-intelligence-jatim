@@ -31,8 +31,8 @@ function KpiCard({ title, value, subtitle, icon: Icon, trend, color = 'emerald' 
         </div>
       </div>
       {trend && (
-        <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-          <span className="text-slate-400 text-[11px] font-mono">STATUS PASAR</span>
+        <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs">
+          <span className="text-slate-400 text-[11px] font-mono whitespace-nowrap">STATUS PASAR</span>
           <span className="font-bold text-amber-600 flex items-center gap-0.5">
             {trend}
           </span>
@@ -149,7 +149,7 @@ export default function DashboardPage() {
         <KpiCard
           title="Anomali / Tekanan"
           value={countTekanan.toString()}
-          subtitle="Komoditas diatas ambang batas"
+          subtitle="Komoditas di atas ambang batas"
           icon={Flame}
           trend={countTekanan > 0 ? 'Perlu Intervensi' : 'Pasar Stabil'}
         />

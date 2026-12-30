@@ -70,8 +70,8 @@ export default function HistoricalPage() {
       const params = {
         komoditas,
         wilayah,
-        ...(useCustomRange && customRange.mulai && customRange.akhir
-          ? { tanggal_mulai: customRange.mulai, tanggal_akhir: customRange.akhir }
+                ...(records.length > 0
+          ? { tanggal_mulai: records[0].tanggal, tanggal_akhir: records[records.length - 1].tanggal }
           : {})
       }
       const filename = `historis_${komoditas.toLowerCase().replace(/ /g, '_')}_${wilayah.toLowerCase().replace(/ /g, '_')}.csv`

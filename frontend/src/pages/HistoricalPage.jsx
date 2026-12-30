@@ -254,7 +254,7 @@ export default function HistoricalPage() {
                   shape={(props) => {
                     const { x, y, width, height, value } = props
                     const fill = value > 0 ? '#ef4444' : '#16a34a'
-                    return <rect x={x} y={y} width={width} height={height} fill={fill} rx={2} />
+                    return <rect x={x} y={height < 0 ? y + height : y} width={width} height={Math.abs(height)} fill={fill} rx={2} />
                   }}
                 />
               </BarChart>

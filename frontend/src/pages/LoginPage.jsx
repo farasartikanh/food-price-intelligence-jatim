@@ -123,8 +123,12 @@ export default function LoginPage() {
     try {
       await login('pengguna', 'User123!')
       navigate('/dashboard')
-    } catch {
-      setError('Akses tamu sementara tidak tersedia. Pastikan backend aktif.')
+    } catch (err) {
+      if (!err.response) {
+        setError('Akses tamu sementara tidak tersedia. Pastikan backend aktif.')
+      } else {
+        setError(err.response?.data?.detail || 'Akses tamu sementara tidak tersedia.')
+      }
     } finally {
       setLoading(false)
     }

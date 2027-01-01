@@ -25,6 +25,15 @@ export function AuthProvider({ children }) {
     return userInfo
   }
 
+  const guestLogin = async () => {
+    const res = await authApi.guestLogin()
+    const { access_token, user: userInfo } = res.data
+    localStorage.setItem('access_token', access_token)
+    localStorage.setItem('user', JSON.stringify(userInfo))
+    setUser(userInfo)
+    return userInfo
+  }
+
   const register = async (payload) => {
     const res = await authApi.register(payload)
     const { access_token, user: userInfo } = res.data
@@ -45,7 +54,7 @@ export function AuthProvider({ children }) {
   const userType = user?.user_type ?? null
 
   return (
-    <AuthContext.Provider value={{ user, isAuth, isAdmin, userType, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isAuth, isAdmin, userType, loading, login, guestLogin, register, logout }}>
       {children}
     </AuthContext.Provider>
   )

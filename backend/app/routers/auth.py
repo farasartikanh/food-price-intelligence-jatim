@@ -64,6 +64,28 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
     )
 
 
+@router.post("/guest", response_model=LoginResponse)
+def guest_login():
+    """Masuk sebagai tamu tanpa akun (akses publik Masyarakat Umum)."""
+    access_token = create_access_token(
+        user_id=0,
+        username="tamu",
+        role="user",
+        user_type="masyarakat_umum",
+    )
+    return LoginResponse(
+        access_token=access_token,
+        expires_in=get_token_expire_seconds(),
+        user=UserInfo(
+            id=0,
+            username="tamu",
+            email="Akses Tamu (Tanpa Akun)",
+            role="user",
+            user_type="masyarakat_umum",
+        ),
+    )
+
+
 @router.get("/me", response_model=UserInfo)
 def get_me(current_user: User = Depends(get_current_user)):
     """Kembalikan profil pengguna yang sedang login."""

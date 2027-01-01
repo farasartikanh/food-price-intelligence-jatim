@@ -4,6 +4,9 @@ export const authApi = {
   login: (username, password) =>
     api.post('/api/auth/login', { username, password }),
 
+  guestLogin: () =>
+    api.post('/api/auth/guest'),
+
   register: (payload) =>
     api.post('/api/auth/register', payload),
 

@@ -48,7 +48,7 @@ const DEMO_ROLES = [
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { login, register } = useAuth()
+  const { login, guestLogin, register } = useAuth()
 
   const [form, setForm] = useState({ username: '', password: '' })
   const [showPass, setShowPass] = useState(false)
@@ -121,7 +121,7 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
     try {
-      await login('masyarakat', 'masyarakat123')
+      await guestLogin()
       navigate('/dashboard')
     } catch (err) {
       if (!err.response) {

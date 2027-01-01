@@ -24,6 +24,22 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    if (
+        token_data.user_id == 0
+        and token_data.username == "tamu"
+        and token_data.role == "user"
+        and token_data.user_type == "masyarakat_umum"
+    ):
+        return User(
+            id=0,
+            username="tamu",
+            email="Akses Tamu (Tanpa Akun)",
+            hashed_password="",
+            role="user",
+            user_type="masyarakat_umum",
+            is_active=True,
+        )
+
     user = db.query(User).filter(
         User.id == token_data.user_id,
         User.is_active == True

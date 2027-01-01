@@ -26,7 +26,7 @@ def decode_access_token(token: str) -> Optional[TokenData]:
         username = payload.get("username")
         role = payload.get("role")
         user_type = payload.get("user_type", "masyarakat_umum")
-        if not all([user_id, username, role]):
+        if user_id is None or not username or not role:
             return None
         return TokenData(user_id=user_id, username=username, role=role, user_type=user_type)
     except JWTError:

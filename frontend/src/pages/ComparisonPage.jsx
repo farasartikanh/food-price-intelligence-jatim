@@ -95,24 +95,26 @@ export default function ComparisonPage() {
             </p>
           </div>
 
-          {/* Selector Horizon: 3, 7, 14, 30, 90, 365 Hari */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-gray-100 p-1 rounded-xl">
-            {HORIZON_OPTIONS.map((r) => (
-              <button
-                key={r.val}
-                type="button"
-                onClick={() => setRentangHari(r.val)}
-                className={clsx(
-                  'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all',
-                  rentangHari === r.val
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-gray-700 hover:bg-gray-200'
-                )}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
+          {/* Selector Horizon: 3, 7, 14, 30, 90, 365 Hari (khusus Antarkomoditas) */}
+          {activeTab === 'commodities' && (
+            <div className="flex flex-wrap items-center gap-1.5 bg-gray-100 p-1 rounded-xl">
+              {HORIZON_OPTIONS.map((r) => (
+                <button
+                  key={r.val}
+                  type="button"
+                  onClick={() => setRentangHari(r.val)}
+                  className={clsx(
+                    'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all',
+                    rentangHari === r.val
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-gray-700 hover:bg-gray-200'
+                  )}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Tab Selector */}

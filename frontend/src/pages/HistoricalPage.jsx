@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useAuth } from '../auth/AuthContext'
 import { historicalApi } from '../api/historicalApi'
 import { metadataApi } from '../api/dashboardApi'
 import { KOMODITAS_LIST, KOMODITAS_COLORS, PROVINSI_UTAMA, getSatuan } from '../constants'
@@ -16,6 +17,7 @@ import {
 import clsx from 'clsx'
 
 export default function HistoricalPage() {
+  const { isGuest } = useAuth()
   const [komoditas, setKomoditas] = useState(KOMODITAS_LIST[0])
   const [wilayah, setWilayah] = useState(PROVINSI_UTAMA)
   const [provinces, setProvinces] = useState([PROVINSI_UTAMA])
@@ -99,17 +101,21 @@ export default function HistoricalPage() {
               Analisis Historis Harga
             </h1>
             <p className="text-xs text-gray-500 mt-1">
-              Telusuri riwayat pergerakan harga, statistik volatilitas, dan ekspor data ke CSV
+              {isGuest
+                ? 'Telusuri riwayat pergerakan harga dan statistik volatilitas komoditas pangan'
+                : 'Telusuri riwayat pergerakan harga, statistik volatilitas, dan ekspor data ke CSV'}
             </p>
           </div>
-          <button
-            onClick={handleExport}
-            disabled={exporting || records.length === 0}
-            className="btn-primary text-sm shadow-sm"
-          >
-            <Download className="w-4 h-4" />
-            {exporting ? 'Mengunduh...' : 'Unduh CSV'}
-          </button>
+          {!isGuest && (
+            <button
+              onClick={handleExport}
+              disabled={exporting || records.length === 0}
+              className="btn-primary text-sm shadow-sm"
+            >
+              <Download className="w-4 h-4" />
+              {exporting ? 'Mengunduh...' : 'Unduh CSV'}
+            </button>
+          )}
         </div>
 
         {/* Filter Controls */}

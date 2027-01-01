@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/AuthContext'
 import { dashboardApi } from '../api/dashboardApi'
 import { KOMODITAS_COLORS, KOMODITAS_LIST, PROVINSI_UTAMA, getSatuan } from '../constants'
 import { formatRupiah, formatPersen, formatAngkaPendek } from '../utils/formatRupiah'
@@ -95,6 +96,7 @@ function ChartTooltip({ active, payload, grandAvg }) {
 }
 
 export default function BIDashboardPage() {
+  const { isGuest } = useAuth()
   const [biStats, setBiStats] = useState(null)
   const [trends, setTrends] = useState({})
   const [loading, setLoading] = useState(true)
@@ -279,13 +281,15 @@ export default function BIDashboardPage() {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={handleExportSummary}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-sm"
-        >
-          <Download className="w-3.5 h-3.5" /> Unduh Ringkasan CSV
-        </button>
+        {!isGuest && (
+          <button
+            type="button"
+            onClick={handleExportSummary}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-sm"
+          >
+            <Download className="w-3.5 h-3.5" /> Unduh Ringkasan CSV
+          </button>
+        )}
       </div>
 
       {/* Tab Navigation */}

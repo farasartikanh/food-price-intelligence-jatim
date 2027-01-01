@@ -23,8 +23,10 @@ const navAdmin = [
 ]
 
 export default function Sidebar({ open, onClose }) {
-  const { user, isAdmin, userType } = useAuth()
-  const typeInfo = USER_TYPES[userType] ?? USER_TYPES.masyarakat_umum
+  const { user, isAdmin, isGuest, userType } = useAuth()
+  const typeInfo = isGuest
+    ? { label: 'Akses Tanpa Akun', icon: '👤', logoUrl: null }
+    : (USER_TYPES[userType] ?? USER_TYPES.masyarakat_umum)
 
   return (
     <aside

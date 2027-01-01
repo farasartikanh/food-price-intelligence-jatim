@@ -51,10 +51,11 @@ export function AuthProvider({ children }) {
 
   const isAuth = !!user
   const isAdmin = user?.role === 'admin'
+  const isGuest = user?.id === 0 || user?.username === 'tamu'
   const userType = user?.user_type ?? null
 
   return (
-    <AuthContext.Provider value={{ user, isAuth, isAdmin, userType, loading, login, guestLogin, register, logout }}>
+    <AuthContext.Provider value={{ user, isAuth, isAdmin, isGuest, userType, loading, login, guestLogin, register, logout }}>
       {children}
     </AuthContext.Provider>
   )

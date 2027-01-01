@@ -4,7 +4,7 @@ import io
 import math
 from datetime import date, timedelta
 from typing import Optional
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc, asc
 from ..database import get_db
@@ -121,9 +121,14 @@ def export_historical_csv(
     tanggal_mulai: Optional[date] = Query(None),
     tanggal_akhir: Optional[date] = Query(None),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
-    """Ekspor data historis ke format CSV."""
+    """Ekspor data historis ke format CSV (khusus pengguna terdaftar, tidak tersedia untuk tamu)."""
+    if current_user.id == 0 or current_user.username == "tamu":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Fitur unduh CSV hanya tersedia untuk pengguna yang memiliki akun.",
+        )
     query = db.query(Price).filter(
         Price.wilayah == wilayah,
         Price.komoditas == komoditas

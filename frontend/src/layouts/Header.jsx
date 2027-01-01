@@ -4,9 +4,11 @@ import { Menu, LogOut, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 export default function Header({ onMenuClick }) {
-  const { user, isAdmin, userType, logout } = useAuth()
+  const { user, isAdmin, isGuest, userType, logout } = useAuth()
   const [showMenu, setShowMenu] = useState(false)
-  const typeInfo = USER_TYPES[userType] ?? USER_TYPES.masyarakat_umum
+  const typeInfo = isGuest
+    ? { label: 'Akses Tamu', icon: '👤', logoUrl: null }
+    : (USER_TYPES[userType] ?? USER_TYPES.masyarakat_umum)
 
   return (
     <header className="bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs transition-colors duration-200">

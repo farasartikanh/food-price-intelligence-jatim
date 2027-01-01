@@ -42,7 +42,7 @@ const DEMO_ROLES = [
     badge: 'PUBLIK',
     label: 'Masyarakat Umum',
     desc: 'Informasi harga pangan harian & peringatan dini kenaikan harga',
-    demo: { user: 'pengguna', pass: 'User123!' },
+    demo: { user: 'masyarakat', pass: 'masyarakat123' },
   },
 ]
 
@@ -121,7 +121,7 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
     try {
-      await login('pengguna', 'User123!')
+      await login('masyarakat', 'masyarakat123')
       navigate('/dashboard')
     } catch (err) {
       if (!err.response) {

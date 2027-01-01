@@ -26,9 +26,9 @@ class Settings(BaseSettings):
     ADMIN_PASSWORD: str = "Pemda123!"
 
     # User Demo — Pengguna Umum
-    USER_USERNAME: str = "pengguna"
+    USER_USERNAME: str = "masyarakat"
     USER_EMAIL: str = "pengguna@foodprice.local"
-    USER_PASSWORD: str = "User123!"
+    USER_PASSWORD: str = "masyarakat123"
 
     # Mode
     APP_ENV: str = "development"
